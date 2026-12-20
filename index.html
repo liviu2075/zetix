@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090c">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<title>zetix · websites and apps</title>
+<meta name="description" content="zetix builds websites and apps and carries the complexity underneath. Five steps, nothing on display, everything verifiable.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Space+Grotesk:wght@300;500;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<canvas id="cb" aria-hidden="true"></canvas>
+<div id="vg" aria-hidden="true"></div>
+
+<nav id="nv" class="nv" aria-label="The five pages">
+  <div class="nv-box">
+    <div class="nv-in">
+      <svg viewBox="0 0 143 143" aria-hidden="true" focusable="false"><defs><filter id="nvglow" x="-40%" y="-10%" width="180%" height="120%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g class="lc" data-c="0"><rect class="f" x="8" y="8" width="23" height="23"/><rect class="f" x="8" y="34" width="23" height="23"/><rect class="o" x="8.5" y="60.5" width="1" height="22"/><rect class="f" x="8" y="86" width="23" height="23"/><rect class="o" x="8.5" y="112.5" width="1" height="22"/><path class="g" d="M16.42 119.11H22.77V120.42L17.75 126.7H22.77V127.88H16.23V126.55L21.25 120.26H16.42Z"/></g><g class="lc" data-c="1"><rect class="o" x="34.5" y="8.5" width="1" height="22"/><rect class="o" x="34.5" y="34.5" width="1" height="22"/><rect class="f" x="34" y="60" width="23" height="23"/><rect class="o" x="34.5" y="86.5" width="1" height="22"/><path class="g" d="M49.36 97.14V97.84H43.14V97.89Q43.14 99.32 43.88 100.1Q44.63 100.88 45.99 100.88Q46.68 100.88 47.43 100.66Q48.18 100.45 49.03 100V101.43Q48.21 101.77 47.45 101.93Q46.68 102.1 45.97 102.1Q43.93 102.1 42.79 100.88Q41.64 99.66 41.64 97.51Q41.64 95.41 42.76 94.16Q43.89 92.91 45.76 92.91Q47.43 92.91 48.4 94.05Q49.36 95.18 49.36 97.14ZM47.93 96.72Q47.89 95.45 47.33 94.79Q46.76 94.13 45.7 94.13Q44.66 94.13 43.99 94.82Q43.32 95.51 43.19 96.73Z"/><rect class="f" x="34" y="112" width="23" height="23"/></g><g class="lc" data-c="2"><rect class="f" x="60" y="8" width="23" height="23"/><rect class="o" x="60.5" y="34.5" width="1" height="22"/><rect class="f" x="60" y="60" width="23" height="23"/><rect class="o" x="60.5" y="86.5" width="1" height="22"/><rect class="o" x="60.5" y="112.5" width="1" height="22"/><path class="g" d="M71.75 116.64V119.12H75.02V120.24H71.75V124.99Q71.75 125.96 72.12 126.34Q72.49 126.73 73.4 126.73H75.02V127.88H73.26Q71.64 127.88 70.98 127.23Q70.32 126.58 70.32 124.99V120.24H67.98V119.12H70.32V116.64Z"/></g><g class="lc" data-c="3"><rect class="o" x="86.5" y="8.5" width="1" height="22"/><rect class="f" x="86" y="34" width="23" height="23"/><rect class="o" x="86.5" y="60.5" width="1" height="22"/><rect class="o" x="86.5" y="86.5" width="1" height="22"/><path class="g" d="M94.54 93.12H98.22V100.76H101.07V101.88H93.93V100.76H96.78V94.24H94.54ZM96.78 89.72H98.22V91.54H96.78Z"/><rect class="f" x="86" y="112" width="23" height="23"/></g><g class="lc" data-c="4"><rect class="f" x="112" y="8" width="23" height="23"/><rect class="f" x="112" y="34" width="23" height="23"/><rect class="o" x="112.5" y="60.5" width="1" height="22"/><rect class="o" x="112.5" y="86.5" width="1" height="22"/><rect class="o" x="112.5" y="112.5" width="1" height="22"/><path class="g" d="M127.42 119.12 124.29 123.31 127.72 127.88H126.06L123.5 124.37L120.94 127.88H119.28L122.71 123.31L119.58 119.12H121.18L123.5 122.29L125.8 119.12Z"/></g></svg>
+      <a class="nv-c" href="#what" style="--c:0" aria-label="What we do"></a>
+      <a class="nv-c" href="#steps" style="--c:1" aria-label="Five steps"></a>
+      <a class="nv-c" href="#proof" style="--c:2" aria-label="Live proof"></a>
+      <a class="nv-c" href="#verify" style="--c:3" aria-label="Verify"></a>
+      <a class="nv-c" href="#brief" style="--c:4" aria-label="Brief"></a>
+    </div>
+  </div>
+  <span id="nv-l" class="nv-l" aria-hidden="true"></span>
+</nav>
+
+<header id="hero" aria-label="zetix interactive stage">
+  <div id="st">
+    <canvas id="halo-spiky" width="512" height="512" aria-hidden="true"></canvas>
+    <div id="tg">Internet is complicated.</div>
+    <canvas id="cv" width="2560" height="1600" aria-hidden="true"></canvas>
+    <div id="dm" aria-hidden="true"></div>
+    <div id="stars" aria-hidden="true"></div>
+    <button id="hit" type="button" aria-label="Open zetix"></button>
+    <h1 id="hh">
+      <span id="h2"><b>You get the<br>simple part.</b><i>We carry the<br>complexity.</i></span>
+    </h1>
+    <div id="vb" aria-live="polite"></div>
+  </div>
+  <button id="bk" type="button" aria-label="Back to the start"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 143 143"><rect x="8" y="8" width="23" height="23" fill="#E3B341"/><rect x="8" y="34" width="23" height="23" fill="#E3B341"/><rect x="8.5" y="60.5" width="22" height="22" fill="none" stroke="#2a332e" stroke-width="1"/><rect x="8" y="86" width="23" height="23" fill="#E3B341"/><rect x="8.5" y="112.5" width="22" height="22" fill="none" stroke="#2a332e" stroke-width="1"/><path d="M16.42 119.11H22.77V120.42L17.75 126.7H22.77V127.88H16.23V126.55L21.25 120.26H16.42Z" fill="#E3B341" stroke="#E3B341" stroke-width=".35" stroke-linejoin="round"/><rect x="34.5" y="8.5" width="22" height="22" fill="none" stroke="#2a332e" stroke-width="1"/><rect x="34.5" y="34.5" width="22" height="22" fill="none" stroke="#2a332e" stroke-width="1"/><rect x="34" y="60" width="23" height="23" fill="#E3B341"/><rect x="34.5" y="86.5" width="22" height="22" fill="none" stroke="#2a332e" stroke-width="1"/><path d="M49.36 97.14V97.84H43.14V97.89Q43.14 99.32 43.88 100.1Q44.63 100.88 45.99 100.88Q46.68 100.88 47.43 100.66Q48.18 100.45 49.03 100V101.43Q48.21 101.77 47.45 101.93Q46.68 102.1 45.97 102.1Q43.93 102.1 42.79 100.88Q41.64 99.66 41.64 97.51Q41.64 95.41 42.76 94.16Q43.89 92.91 45.76 92.91Q47.43 92.91 48.4 94.05Q49.36 95.18 49.36 97.14ZM47.93 96.72Q47.89 95.45 47.33 94.79Q46.76 94.13 45.7 94.13Q44.66 94.13 43.99 94.82Q43.32 95.51 43.19 96.73Z" fill="#E3B341" stroke="#E3B341" stroke-width=".35" stroke-linejoin="round"/><rect x="34" y="112" width="23" height="23" fill="#E3B341"/><rect x="60" y="8" width="23" height="23" fill="#E3B341"/><rect x="60.5" y="34.5" width="22" height="22" fill="none" stroke="#2a332e" stroke-width="1"/><rect x="60" y="60" width="23" height="23" fill="#E3B341"/><rect x="60.5" y="86.5" width="22" height="22" fill="none" stroke="#2a332e" stroke-width="1"/><rect x="60.5" y="112.5" width="22" height="22" fill="none" stroke="#2a332e" stroke-width="1"/><path d="M71.75 116.64V119.12H75.02V120.24H71.75V124.99Q71.75 125.96 72.12 126.34Q72.49 126.73 73.4 126.73H75.02V127.88H73.26Q71.64 127.88 70.98 127.23Q70.32 126.58 70.32 124.99V120.24H67.98V119.12H70.32V116.64Z" fill="#E3B341" stroke="#E3B341" stroke-width=".35" stroke-linejoin="round"/><rect x="86.5" y="8.5" width="22" height="22" fill="none" stroke="#2a332e" stroke-width="1"/><rect x="86" y="34" width="23" height="23" fill="#E3B341"/><rect x="86.5" y="60.5" width="22" height="22" fill="none" stroke="#2a332e" stroke-width="1"/><rect x="86.5" y="86.5" width="22" height="22" fill="none" stroke="#2a332e" stroke-width="1"/><path d="M94.54 93.12H98.22V100.76H101.07V101.88H93.93V100.76H96.78V94.24H94.54ZM96.78 89.72H98.22V91.54H96.78Z" fill="#E3B341" stroke="#E3B341" stroke-width=".35" stroke-linejoin="round"/><rect x="86" y="112" width="23" height="23" fill="#E3B341"/><rect x="112" y="8" width="23" height="23" fill="#E3B341"/><rect x="112" y="34" width="23" height="23" fill="#E3B341"/><rect x="112.5" y="60.5" width="22" height="22" fill="none" stroke="#2a332e" stroke-width="1"/><rect x="112.5" y="86.5" width="22" height="22" fill="none" stroke="#2a332e" stroke-width="1"/><rect x="112.5" y="112.5" width="22" height="22" fill="none" stroke="#2a332e" stroke-width="1"/><path d="M127.42 119.12 124.29 123.31 127.72 127.88H126.06L123.5 124.37L120.94 127.88H119.28L122.71 123.31L119.58 119.12H121.18L123.5 122.29L125.8 119.12Z" fill="#E3B341" stroke="#E3B341" stroke-width=".35" stroke-linejoin="round"/></svg></button>
+  <a id="scroll-cue" href="#what">what we do ↓</a>
+</header>
+
+<main>
+  <section id="what" class="sec" aria-labelledby="what-title">
+    <div class="wrap">
+      <h2 id="what-title">Websites and apps. The hard part stays with us.</h2>
+      <p class="lead">The internet is complicated, and most of what makes it complicated is invisible to the people who use it. We build the things that sit on top of it, and we carry everything underneath.</p>
+      <div class="trio">
+        <div>
+          <h3>Websites</h3>
+          <p>For people who need to be found, understood and trusted in the first ten seconds. Fast, clear, finished.</p>
+        </div>
+        <div>
+          <h3>Apps</h3>
+          <p>Tools that do one job well, made for the people who use them every day and not for a demo.</p>
+        </div>
+        <div>
+          <h3>Everything behind them</h3>
+          <p>Domain, hosting, security, speed, the dull legal parts. Handled once, handled properly, explained in plain words.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="steps" class="sec" aria-labelledby="steps-title">
+    <div class="wrap">
+      <div class="steps-head">
+        <h2 id="steps-title">Five steps. One word each.</h2>
+        <p class="lead">Every project moves through the same five. They are the letters of our name, and the squares are the letters as the logo draws them.</p>
+      </div>
+      <article class="ch" id="step-z">
+        <div class="ch-key">
+          <span class="letter" aria-hidden="true">Z</span>
+          <div class="bitcol" aria-hidden="true"><span class="bits"><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i></span><code>11010</code></div>
+        </div>
+        <div class="ch-body">
+          <h3>Listen.</h3>
+          <p class="ch-line">Before anything, we listen.</p>
+          <p>You tell us what has to exist, and what it has to survive. We ask the dull questions early, so nothing surprising happens late.</p><p>You leave the first conversation with the work described back to you in plain words. If we got it wrong, that is the cheapest moment to find out.</p>
+          <p class="gets"><span>You get:</span> A one-page brief you can read in two minutes.</p>
+        </div>
+      </article>
+      <article class="ch" id="step-e">
+        <div class="ch-key">
+          <span class="letter" aria-hidden="true">E</span>
+          <div class="bitcol" aria-hidden="true"><span class="bits"><i></i><i></i><i class="on"></i><i></i><i class="on"></i></span><code>00101</code></div>
+        </div>
+        <div class="ch-body">
+          <h3>Design.</h3>
+          <p class="ch-line">Quiet on the surface.</p>
+          <p>We shape it so the person using it never has to think about us. Few screens, few words, one clear next step.</p><p>Everything that does not help is removed, until only the parts that work remain.</p>
+          <p class="gets"><span>You get:</span> A design you can click through before anything is built.</p>
+        </div>
+      </article>
+      <article class="ch" id="step-t">
+        <div class="ch-key">
+          <span class="letter" aria-hidden="true">T</span>
+          <div class="bitcol" aria-hidden="true"><span class="bits"><i class="on"></i><i></i><i class="on"></i><i></i><i></i></span><code>10100</code></div>
+        </div>
+        <div class="ch-body">
+          <h3>Build.</h3>
+          <p class="ch-line">Written by hand, kept small.</p>
+          <p>Plain code and few dependencies, nothing you could not hand to another developer tomorrow. Fast on a slow phone, safe by default.</p><p>The code and every account behind it are yours from the first day.</p>
+          <p class="gets"><span>You get:</span> The full source, in your own repository.</p>
+        </div>
+      </article>
+      <article class="ch" id="step-i">
+        <div class="ch-key">
+          <span class="letter" aria-hidden="true">I</span>
+          <div class="bitcol" aria-hidden="true"><span class="bits"><i></i><i class="on"></i><i></i><i></i><i class="on"></i></span><code>01001</code></div>
+        </div>
+        <div class="ch-body">
+          <h3>Prove.</h3>
+          <p class="ch-line">Tested where anyone can see.</p>
+          <p>Speed, security, cookies, accessibility. We measure them with public tools, not with our opinion.</p><p>You see the results before launch, and you can run the same checks yourself any day after.</p>
+          <p class="gets"><span>You get:</span> A report you can verify without us.</p>
+        </div>
+      </article>
+      <article class="ch" id="step-x">
+        <div class="ch-key">
+          <span class="letter" aria-hidden="true">X</span>
+          <div class="bitcol" aria-hidden="true"><span class="bits"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><code>11000</code></div>
+        </div>
+        <div class="ch-body">
+          <h3>Send.</h3>
+          <p class="ch-line">Live, then quiet.</p>
+          <p>We publish it, connect the domain and check it again from the outside.</p><p>After that we stay reachable and stay out of the way. If something breaks, we fix it.</p>
+          <p class="gets"><span>You get:</span> A site that is live, and a person to write to.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+
+  <section id="proof" class="sec" aria-labelledby="proof-title">
+    <div class="wrap">
+      <h2 id="proof-title">Don&rsquo;t take our word. Check.</h2>
+      <p class="lead">This page is built the way we build everything: one file, no cookies, no trackers, no backend. The numbers below are read from your browser, right now.</p>
+      <div class="ro">
+        <div><span class="mono-sub">dom ready</span><div class="mono-val" id="t-dom">&mdash;</div></div>
+        <div><span class="mono-sub">frame rate</span><div class="mono-val" id="t-fps">&mdash;</div></div>
+        <div><span class="mono-sub">page size</span><div class="mono-val" id="t-size">&mdash;</div></div>
+        <div><span class="mono-sub">scrolled</span><div class="mono-val" id="t-scroll">0%</div></div>
+        <div><span class="mono-sub">viewport</span><div class="mono-val" id="t-vp">&mdash;</div></div>
+        <div><span class="mono-sub">reduced motion</span><div class="mono-val" id="t-rm">&mdash;</div></div>
+        <div><span class="mono-sub">stage</span><div class="mono-val" id="t-state">idle (m=0)</div></div>
+        <div><span class="mono-sub">background nodes</span><div class="mono-val" id="t-nodes">210</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="verify" class="sec" aria-labelledby="verify-title">
+    <div class="wrap">
+      <h2 id="verify-title">Now ask someone who isn&rsquo;t us.</h2>
+      <p class="lead">Free, independent scanners test this page&rsquo;s live address. They don&rsquo;t know us and have no reason to be kind.</p>
+      <div class="audit-list" id="audit-links">
+        <a class="audit-btn" data-tpl="https://securityheaders.com/?q={H}&followRedirects=on" target="_blank" rel="noopener noreferrer">
+          <span>SecurityHeaders</span><span>&nearr;</span>
+        </a>
+        <a class="audit-btn" data-tpl="https://www.ssllabs.com/ssltest/analyze.html?d={D}" target="_blank" rel="noopener noreferrer">
+          <span>SSL Labs</span><span>&nearr;</span>
+        </a>
+        <a class="audit-btn" data-tpl="https://pagespeed.web.dev/analysis?url={H}" target="_blank" rel="noopener noreferrer">
+          <span>PageSpeed Insights</span><span>&nearr;</span>
+        </a>
+        <a class="audit-btn" data-tpl="https://developer.mozilla.org/en-US/observatory/analyze?host={D}" target="_blank" rel="noopener noreferrer">
+          <span>MDN Observatory</span><span>&nearr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="brief" class="sec" aria-labelledby="brief-title">
+    <div class="wrap">
+      <h2 id="brief-title">Say what needs to exist.</h2>
+      <p class="lead">Two lines are enough. We answer every brief, and if we are not the right people for it, we say so.</p>
+      <form class="brief-box" id="brief-form">
+        <div class="brief-row">
+          <div>
+            <label for="b-scope">What needs to exist</label>
+            <input id="b-scope" type="text" placeholder="e.g. a website for my clinic, an app for my team" required>
+          </div>
+          <div>
+            <label for="b-notes">When, and anything we should know</label>
+            <textarea id="b-notes" placeholder="a date, a budget, something that went wrong before"></textarea>
+          </div>
+          <div>
+            <label for="b-ref">Who sent you <span class="opt">(optional)</span></label>
+            <input id="b-ref" type="text" placeholder="a name">
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit">Write to us</button>
+          <button class="btn sec-btn" type="button" id="b-copy">Copy the brief</button>
+          <span class="status-msg" id="b-status" aria-live="polite"></span>
+        </div>
+        <p class="note">This opens a draft in your mail app. Nothing is stored or sent from this page.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>zetix &middot; websites and apps</span>
+  <span>no cookies &middot; no trackers &middot; no backend</span>
+</footer>
+
+<script src="js/main.js"></script>
+<script src="js/nav.js"></script>
+</body>
+</html>

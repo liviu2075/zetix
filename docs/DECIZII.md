@@ -1,0 +1,59 @@
+# Decizii și lucruri de păstrat
+
+Document viu. Se actualizează în același commit cu schimbarea.
+
+## Stare
+
+Pornit de la zetix_v18 (aprobat), apoi v19–v24 în sesiuni separate. Ultima versiune din fișiere separate: **v24** (sigla nouă, mobil). De aici înainte versiunile sunt commit-uri.
+
+## Pagina, de sus în jos
+
+1. **Hero** (scenă fixă 1280×800 în landscape, scenă separată pentru portret, scalată să încapă).
+2. **What we do**: Websites, Apps, Everything behind them.
+3. **Five steps**: Z Listen, E Design, T Build, I Prove, X Send. Fiecare literă are coloana ei de pătrate din siglă.
+4. **Live proof**: măsurători reale din browser, valorile în auriu.
+5. **Verify**: SecurityHeaders, SSL Labs, PageSpeed, MDN Observatory.
+6. **Brief**: formular care deschide un draft de email (mailto) sau copiază textul. Câmp opțional „Who sent you”.
+
+## Hero: flux și gusturi stabilite
+
+- Cubul auriu singur, deasupra textului „Internet is complicated.”.
+- Click: cubul se sparge în 25, apare „You get the simple part.”; cuburile se strâng în constelația aurie; începe graficul, apare „We carry the complexity.”; un fulger auriu unește punctele.
+- Fără sfoară, fără săritură a cubului, fără dublare la click. La revenire cubul e deja la loc.
+- Fade lung (2,4 s) pentru ambele texte. „We carry the complexity.” are exact lățimea lui „You get the simple part.”.
+- Fundalul: constelația albastră (internetul); aproximativ un sfert dintre rute cedează pe rând (gol + X roșu stins). Graficul auriu nu are defecte.
+- **Fără sunet.** Note, hum, sabie, clinchet: toate respinse.
+- După click, sus în stânga apare un pătrat cu sigla (înlocuiește vechiul „zetix” text). Click pe el = înapoi la început.
+- Respectă `prefers-reduced-motion`.
+
+## Cubul de navigare
+
+- Sus în dreapta, **este sigla**. Cinci coloane = cele cinci pagini (What, Steps, Proof, Verify, Brief). Coloana paginii curente se aprinde auriu; dedesubt apare numele ei.
+- **Excepție: hero.** Cât timp hero-ul e pe ecran, cubul e ascuns.
+- Click pe o coloană duce la pagina ei.
+
+## Sigla
+
+- Grilă 5×5: pătrat plin = bit 1, contur = bit 0; în ultima celulă goală a fiecărei coloane stă litera (z e t i x).
+- Coloane: Z 11010, E 00101, T 10100, I 01001, X 11000.
+- Auriu: `#E3B341`. Contur celule goale: `#2a332e`. Fundal închis: `#0b0d0c`.
+- Fișiere: `assets/favicon.svg` (cu fundal), `assets/logo.svg` (transparent), `assets/apple-touch-icon.png`.
+
+## Conținut
+
+- Fără portofoliu afișat și fără secțiunea „No portfolio” (scoasă la cerere).
+- Text în engleză, scurt, direct, fără exagerări. Nu se inventează clienți, prețuri sau termene.
+- Promisiuni din text de confirmat: „We answer every brief, and if we are not the right people for it, we say so.”
+
+## Mobil
+
+- Portret: constelație mai strânsă, etichete Listen…Send mari, titlul centrat sus; logica e în `js/main.js` (`setMode`, `layout`).
+- Pe ecrane mici: 90 de noduri în fundal (față de 210), DPR maxim 1,5, halo redesenat la fiecare al doilea cadru, câmpuri de 16 px (fără zoom pe iOS).
+- Verificat în browser headless la 390×664 și 1440×900; **neverificat pe telefon real**.
+
+## De făcut (propuneri rămase)
+
+- Indiciu discret că cubul se poate apăsa (pulsație sau „click” după câteva secunde).
+- Formular real: Cloudflare Worker care primește brief-ul și trimite email, cu anti-spam.
+- Imagine Open Graph (1200×630, PNG) și `canonical` odată ce domeniul e live.
+- Pauză pentru constelația de fundal când tab-ul sau hero-ul nu e vizibil, pe lângă ce există.
