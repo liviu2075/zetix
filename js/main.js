@@ -21,7 +21,11 @@ var NARROW=Math.min(window.innerWidth,window.innerHeight)<700,
     PORT=false,OX=560,OY=190,PX=150,PY=100,
     SX=function(c){return OX+c*PX},
     SY=function(r){return OY+r*PY},
-    CW=1920,CH=1080,BS=1,T0=3,DUR=4;
+    CW=1920,CH=1080,BS=1,T0=3,DUR=4,
+    /* Background network lives in a fixed virtual space (VW x VH, wrap period VH+VPAD).
+       Node geometry never depends on the viewport: the viewport only crops it.
+       VX = horizontal offset that centres the virtual space in the viewport. */
+    VW=1920,VH=1080,VPAD=260,VX=0;
 
 cx.scale(2,2);
 
@@ -30,6 +34,7 @@ function sizeBg(){
   CW=window.innerWidth;
   CH=window.innerHeight;
   BS=NARROW?Math.min(dpr,1.5):dpr;
+  VX=Math.round((CW-VW)/2);
   bc.width=Math.max(1,Math.floor(CW*BS));
   bc.height=Math.max(1,Math.floor(CH*BS));
   bx.setTransform(BS,0,0,BS,0,0);
@@ -66,9 +71,179 @@ for(var i=0;i<BN.length;i++)for(var j=0;j<2;j++)for(var n=0;n<40;n++){
   var b=(R()*BN.length)|0,dx=(BN[b].nx-BN[i].nx)*1.6,dy=BN[b].ny-BN[i].ny;
   if(b!=i&&dx*dx+dy*dy<(NARROW?0.1:0.045)){BE.push({a:i,b:b,k:BE.length,br:R()<.3});break}
 }
+/* NODE IDENTITY — three label levels on the same 125 nodes. Names live in this
+   small static table; assignment is deterministic and never touches the seeded
+   PRNG, so positions, tiers, connections and ids are exactly as generated above.
+   A (lv 2, the 10 large anchors): landmarks. B (lv 1, 30 of the 38 medium nodes):
+   FAMILY-NN. C (lv 0, the other 85): compact codes. Drawn on the existing
+   background canvas; one font/opacity per level, no extra DOM, no effects. */
+var LN=["CORE","ORIGIN","VECTOR","SIGNAL","NEXUS","MATRIX","GATE","PROTOCOL","RELAY","ZENITH"],
+    LF=["NODE","TRACE","AXIS","LINK","GRID"],LM="NXRPVTKQ",
+    LFONT=["300 7px 'JetBrains Mono',monospace","300 9px 'JetBrains Mono',monospace","400 11px 'JetBrains Mono',monospace"],
+    LSZ=[7,9,11],LAL=[.34,.58,.82],LI=[[],[],[]];
+(function(){
+  var t2=[],t1=[],rest=[],k=0,j=0;
+  function pd(v){return v<10?"0"+v:""+v}
+  BN.forEach(function(n,i){if(n.tier===2)t2.push(i);else if(n.tier===1)t1.push(i)});
+  var c=t2[0],o=-1;
+  t2.forEach(function(i){var a=BN[i],b=BN[c];if(Math.hypot(a.nx-.5,a.ny-.5)<Math.hypot(b.nx-.5,b.ny-.5))c=i});
+  t2.forEach(function(i){if(i!==c&&(o<0||BN[i].nx+BN[i].ny<BN[o].nx+BN[o].ny))o=i});
+  var names=LN.slice(2),q=0;
+  t2.forEach(function(i){BN[i].lv=2;BN[i].lb=i===c?LN[0]:i===o?LN[1]:names[q++]});
+  t1.forEach(function(i,pos){
+    if(Math.floor((pos+1)*30/38)>Math.floor(pos*30/38)){BN[i].lv=1;BN[i].lb=LF[k%5]+"-"+pd((k*11+5)%97+1);k++}
+  });
+  BN.forEach(function(n,i){
+    if(n.lv===undefined){n.lv=0;n.lb=LM[j%8]+(j%3?"":"-")+pd((j*13+7)%99+1);j++}
+    LI[n.lv].push(i);
+  });
+  /* Static placement: right of the node, else left, else hidden if it would sit on
+     another label or node (checked on the base layout, wrap-around included). */
+  var VPb=VH+VPAD,placed=[];
+  function hit(r){
+    for(var m=0;m<placed.length;m++){var q2=placed[m];
+      for(var w=-1;w<=1;w++){var y0=q2[1]+w*VPb,y1=q2[3]+w*VPb;
+        if(r[0]<q2[2]+12&&r[2]>q2[0]-12&&r[1]<y1+7&&r[3]>y0-7)return true}}
+    return false;
+  }
+  BN.forEach(function(n){var x=n.nx*VW,y=n.ny*VPb;placed.push([x-n.r-2,y-n.r-2,x+n.r+2,y+n.r+2])});
+  for(var lv=2;lv>=0;lv--)LI[lv].forEach(function(i){
+    var n=BN[i],x=n.nx*VW,y=n.ny*VPb,w=n.lb.length*.6*LSZ[lv],h=LSZ[lv]/2,e=n.r+4;
+    var rr=[x+e,y-h,x+e+w,y+h],ll=[x-e-w,y-h,x-e,y+h],me=placed[i];
+    placed[i]=[0,0,0,0];
+    var dy=LSZ[lv]+3,ru=[rr[0],rr[1]-dy,rr[2],rr[3]-dy],rd=[rr[0],rr[1]+dy,rr[2],rr[3]+dy];
+    n.sd=0;n.oy=0;
+    if(!hit(rr)){n.sd=1;placed.push(rr)}
+    else if(!hit(ll)){n.sd=-1;placed.push(ll)}
+    else if(!hit(ru)){n.sd=1;n.oy=-dy;placed.push(ru)}
+    else if(!hit(rd)){n.sd=1;n.oy=dy;placed.push(rd)}
+    else if(lv===2){n.sd=1;placed.push(rr)}
+    placed[i]=me;
+  });
+})();
 if($("t-nodes"))$("t-nodes").textContent=BN.length;
 BE.forEach(function(e){e.fl=(e.k*29)%100<24;e.pd=7+((e.k*37)%100)/9;e.ph=((e.k*53)%100)/100});
-if(document.fonts&&document.fonts.load)document.fonts.load("300 8px 'JetBrains Mono'");
+/* NETWORK TRAFFIC — NS independent signals travel node to node along the existing
+   connections (BE) and choose their next connection at every node, weighted by
+   how busy each connection is (occupancy + decaying load), never straight back
+   unless there is no alternative. BLK holds at most 9 blocked connections; a
+   blocked connection is a real barrier at its midpoint: signals stop before the X,
+   reverse to the node they came from and re-route. The seeded PRNG (R) is never
+   touched: traffic uses Math.random, so nodes/edges are exactly as generated. */
+var NS=160,ADJ=[],XL=[],BLK=[],WB=[],CC0=0,CC1=0,bkIni=0,bkT0=-1,bkNext=0,
+    TR={e:new Int16Array(NS),f:new Int16Array(NS),u:new Float32Array(NS),v:new Float32Array(NS),
+        h:new Float32Array(NS),a:new Float32Array(NS),l:new Float32Array(NS),r:new Uint8Array(NS),rv:0,rr:0};
+BN.forEach(function(){ADJ.push([])});
+BE.forEach(function(e,k){
+  var pa=BN[e.a],pb=BN[e.b];
+  e.len0=Math.max(40,Math.hypot((pb.nx-pa.nx)*VW,(pb.ny-pa.ny)*(VH+VPAD)));
+  e.oc=0;e.ld=0;e.lt=0;e.bk=false;e.pend=false;e.ba=0;e.cd=0;e.sm=false;e.tc=0;
+  ADJ[e.a].push(k);ADJ[e.b].push(k);
+});
+(function(){
+  var perm=[],q,w,x,i;
+  for(q=0;q<BE.length;q++)if(ADJ[BE[q].a].length&&ADJ[BE[q].b].length)perm.push(q);
+  for(q=perm.length-1;q>0;q--){w=(Math.random()*(q+1))|0;x=perm[q];perm[q]=perm[w];perm[w]=x}
+  for(i=0;i<NS;i++){
+    var ei=perm[i%perm.length],e=BE[ei];
+    TR.e[i]=ei;TR.f[i]=Math.random()<.5?e.a:e.b;TR.u[i]=Math.random()*.95;
+    TR.v[i]=55+Math.random()*85;TR.a[i]=.55+Math.random()*.4;TR.l[i]=14+Math.random()*14;
+    e.oc++;
+  }
+})();
+function ldNow(e,t){return e.ld*Math.exp((e.lt-t)/25)}
+function pick(node,arr,t){
+  var ad=ADJ[node],tot=0,k,e;
+  for(k=0;k<ad.length;k++){
+    e=BE[ad[k]];
+    if(e.bk||e.sm||ad[k]===arr){WB[k]=0;continue}
+    WB[k]=1/(1+1.2*e.oc+.5*ldNow(e,t));tot+=WB[k];
+  }
+  if(tot<=0)return(arr>=0&&!BE[arr].bk&&!BE[arr].sm)?arr:-1;
+  var r=Math.random()*tot;
+  for(k=0;k<ad.length;k++){r-=WB[k];if(r<=0&&WB[k]>0)return ad[k]}
+  for(k=ad.length-1;k>=0;k--)if(WB[k]>0)return ad[k];
+  return -1;
+}
+function enter(i,ei,from,t){
+  var e=BE[ei];
+  TR.e[i]=ei;TR.f[i]=from;TR.u[i]=0;
+  e.oc++;e.ld=ldNow(e,t)+1;e.lt=t;
+}
+function stepTraffic(dt,t){
+  for(var i=0;i<NS;i++){
+    var ei=TR.e[i],nx;
+    if(TR.h[i]>0){
+      TR.h[i]-=dt;
+      if(TR.h[i]<=0&&ei<0){
+        nx=pick(TR.f[i],-1,t);
+        if(nx<0)TR.h[i]=.4;else enter(i,nx,TR.f[i],t);
+      }
+      continue;
+    }
+    var e=BE[ei],u0=TR.u[i],u1=u0+TR.v[i]*dt/e.len0;
+    if(e.bk&&u0<.5&&u1>=.5){
+      /* barrier at the X: stop, turn back to the node we came from */
+      TR.f[i]=e.a===TR.f[i]?e.b:e.a;
+      TR.u[i]=.503;TR.h[i]=.25+Math.random()*.35;TR.r[i]=1;TR.rv++;
+      continue;
+    }
+    if(u1<1){TR.u[i]=u1;continue}
+    var node=e.a===TR.f[i]?e.b:e.a;
+    e.oc--;e.tc++;
+    nx=pick(node,ei,t);
+    if(TR.r[i]){TR.r[i]=0;TR.rr++}
+    TR.v[i]=Math.max(45,Math.min(150,TR.v[i]*(.85+Math.random()*.3)));
+    if(nx<0){TR.e[i]=-1;TR.f[i]=node;TR.h[i]=.4}else enter(i,nx,node,t);
+  }
+}
+function blkVis(e,P){
+  var a=P[e.a],b=P[e.b],x=(a[0]+b[0])/2+VX,y=(a[1]+b[1])/2;
+  return x>28&&x<CW-28&&y>28&&y<CH-28;
+}
+function addBlock(P,t,st){
+  for(var n=0;n<80;n++){
+    var ei=(Math.random()*BE.length)|0,e=BE[ei];
+    if(e.bk||e.pend||e.sm||t<e.cd||e.len0<70||!blkVis(e,P))continue;
+    e.pend=true;
+    BLK.push({e:ei,st:st,end:st+12+Math.random()*28});
+    return true;
+  }
+  return false;
+}
+function stepBlocks(P,t){
+  var k,b,e;
+  if(bkT0<0){bkT0=t;bkNext=t+3}
+  /* 5 initial blockages, staggered ~0.9 s apart */
+  while(bkIni<5&&addBlock(P,t,reduce?t:t+bkIni*.9)){
+    if(reduce)BLK[BLK.length-1].end=Infinity;
+    bkIni++;
+  }
+  for(k=BLK.length-1;k>=0;k--){
+    b=BLK[k];e=BE[b.e];
+    if(!reduce&&b.end===Infinity)b.end=t+12+Math.random()*28;
+    if(!e.bk&&t>=b.st){e.bk=true;e.pend=false}
+    else if(e.bk&&t>=b.end){e.bk=false;e.cd=t+60;BLK.splice(k,1)}
+  }
+  if(!reduce&&bkIni>=5){
+    var tgt=t-bkT0>28?6+Math.round(1.5+1.5*Math.sin(t*.09)):Math.min(9,5+Math.floor((t-bkT0)/7));
+    if(BLK.length<tgt&&t>=bkNext&&addBlock(P,t,t))bkNext=t+2+Math.random()*4;
+  }
+}
+function ctl(e,a,b,t){
+  var dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,j=reduce?0:10*(1+E)*Math.sin(t*.8+e.k);
+  CC0=(a[0]+b[0])/2-dy/L*j;CC1=(a[1]+b[1])/2+dx/L*j;
+}
+function trail(a,b,s0,s1){
+  /* quadratic curve a-(CC0,CC1)-b between s0 and s1, 6 samples, no allocation */
+  bx.beginPath();
+  for(var k=0;k<=6;k++){
+    var u=s0+(s1-s0)*k/6,v=1-u,x=v*v*a[0]+2*v*u*CC0+u*u*b[0],y=v*v*a[1]+2*v*u*CC1+u*u*b[1];
+    k?bx.lineTo(x,y):bx.moveTo(x,y);
+  }
+  bx.stroke();
+}
+if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load("300 8px 'JetBrains Mono'"),document.fonts.load("400 11px 'JetBrains Mono'")]).then(function(){if(reduce)render(performance.now())},function(){});
 
 V.forEach(function(v,i){
   var d=document.createElement("div");
@@ -224,41 +399,108 @@ function render(now){
   /* Global constellation rendered across entire viewport */
   var bgBase=0.72;
   var A=reduce?0:10+E*28;
+  var VP=VH+VPAD;
   var P=BN.map(function(n){
-    var px=(n.nx*CW+Math.sin(t*n.a1+n.p1)*A);
-    var rawY=n.ny*(CH+260)+Math.cos(t*n.a2+n.p2)*A - scrollShift;
-    var py=((rawY%(CH+260))+(CH+260))%(CH+260)-130;
+    var px=n.nx*VW+Math.sin(t*n.a1+n.p1)*A;
+    var rawY=n.ny*VP+Math.cos(t*n.a2+n.p2)*A-scrollShift;
+    var py=((rawY%VP)+VP)%VP-VPAD/2;
     return[px,py];
   });
+  XL.length=0;
+  for(var qi=0;qi<BE.length;qi++){
+    var qe=BE[qi];
+    qe.sm=Math.abs(P[qe.b][1]-P[qe.a][1])>VH*0.75;
+    if(reduce)qe.ba=qe.bk?1:0;
+    else if(qe.bk){if(qe.ba<1)qe.ba=Math.min(1,qe.ba+dt*2)}
+    else if(qe.ba>0)qe.ba=Math.max(0,qe.ba-dt*1.6);
+    if(qe.ba>0)XL.push(qe);
+  }
+  stepBlocks(P,t);
+  if(!reduce)stepTraffic(dt,t);
+  /* Copies of the virtual space needed to cover the viewport (1 on <=1920x1080;
+     more only on larger screens, so they never show blank areas). Same scale always. */
+  var offs=[];
+  for(var ky=0;ky<4;ky++){
+    var oy=ky*VP;
+    if(oy-VPAD/2-60>=CH)break;
+    for(var kx=-3;kx<=3;kx++){
+      var ox=VX+kx*VW;
+      if(ox-60<CW&&ox+VW+60>0)offs.push([ox,oy]);
+    }
+  }
   bx.lineCap="round";bx.lineWidth=.5;
+  offs.forEach(function(o){
+  /* Fixed-scale crop: only translate (DPR scale BS stays 1:1 with CSS pixels). */
+  bx.setTransform(BS,0,0,BS,o[0]*BS,o[1]*BS);
+  bx.lineWidth=.5;bx.lineCap="round";
+  var vx0=-o[0]-60,vx1=CW-o[0]+60,vy0=-o[1]-60,vy1=CH-o[1]+60;
   BE.forEach(function(e){
     var a=P[e.a],b=P[e.b],dx=b[0]-a[0],dy=b[1]-a[1];
-    if(Math.abs(dy)>CH*0.75)return;
+    if(Math.abs(dy)>VH*0.75)return;
+    if((a[0]<vx0&&b[0]<vx0)||(a[0]>vx1&&b[0]>vx1)||(a[1]<vy0&&b[1]<vy0)||(a[1]>vy1&&b[1]>vy1))return;
     var L=Math.hypot(dx,dy)||1;
     var j=reduce?0:10*(1+E)*Math.sin(t*.8+e.k);
     var c=[(a[0]+b[0])/2-dy/L*j,(a[1]+b[1])/2+dx/L*j];
     var pu=reduce?.85:.72+.28*Math.sin(t*1.1+e.k*1.7);
     bx.globalAlpha=bgBase*pu;bx.strokeStyle="#7fa0c4";
-    var fa=0;
-    if(e.fl){
-      if(reduce)fa=e.k%3===0?1:0;
-      else{var x=(t/e.pd+e.ph)%1;if(x<.22)fa=Math.min(1,x*25,(.22-x)*25)}
-    }
-    if(fa>0){
-      seg(a,c,b,0,.5-.1*fa);seg(a,c,b,.5+.1*fa,1);
-      var m=qpt(a,c,b,.5);
-      bx.globalAlpha=Math.min(1,bgBase*fa*1.2);bx.strokeStyle="#d98a8a";bx.lineWidth=.9;
-      bx.beginPath();bx.moveTo(m[0]-4.5,m[1]-4.5);bx.lineTo(m[0]+4.5,m[1]+4.5);
-      bx.moveTo(m[0]-4.5,m[1]+4.5);bx.lineTo(m[0]+4.5,m[1]-4.5);bx.stroke();
-      bx.lineWidth=.5;
-    }else seg(a,c,b,0,1);
+    seg(a,c,b,0,1);
   });
+  if(!reduce){
+    /* traffic: faint trail + bright head, one signal per entry of TR */
+    bx.lineWidth=1;bx.strokeStyle="#9fc4ee";bx.fillStyle="#e4f1ff";
+    for(var si=0;si<NS;si++){
+      var sei=TR.e[si];
+      if(sei<0){
+        var wp=P[TR.f[si]];
+        if(wp[0]<vx0||wp[0]>vx1||wp[1]<vy0||wp[1]>vy1)continue;
+        bx.globalAlpha=.35;bx.beginPath();bx.arc(wp[0],wp[1],1.5,0,6.283);bx.fill();
+        continue;
+      }
+      var se=BE[sei];
+      if(se.sm)continue;
+      var sa=P[se.a],sb=P[se.b];
+      if((sa[0]<vx0&&sb[0]<vx0)||(sa[0]>vx1&&sb[0]>vx1)||(sa[1]<vy0&&sb[1]<vy0)||(sa[1]>vy1&&sb[1]>vy1))continue;
+      ctl(se,sa,sb,t);
+      var fw=TR.f[si]===se.a,sp=fw?TR.u[si]:1-TR.u[si],tl=TR.l[si]/se.len0,
+          s0=fw?Math.max(0,sp-tl):sp,s1=fw?sp:Math.min(1,sp+tl),
+          sv=1-sp,hx=sv*sv*sa[0]+2*sv*sp*CC0+sp*sp*sb[0],hy=sv*sv*sa[1]+2*sv*sp*CC1+sp*sp*sb[1];
+      bx.globalAlpha=TR.a[si]*.5;trail(sa,sb,s0,s1);
+      bx.globalAlpha=TR.h[si]>0?TR.a[si]*.6:TR.a[si];
+      bx.beginPath();bx.arc(hx,hy,1.8,0,6.283);bx.fill();
+    }
+  }
   bx.fillStyle="#7fa0c4";bx.font="300 8px 'JetBrains Mono',monospace";bx.textBaseline="middle";
   BN.forEach(function(n,i){
-    var p=P[i],al=(reduce?.75:.5+.35*Math.sin(t*1.3+i*2.1))*bgBase;
+    var p=P[i];
+    if(p[0]<vx0||p[0]>vx1||p[1]<vy0||p[1]>vy1)return;
+    var al=(reduce?.75:.5+.35*Math.sin(t*1.3+i*2.1))*bgBase;
     bx.globalAlpha=al*(n.tier===2?1:n.tier===1?.85:.62)*n.br;bx.beginPath();bx.arc(p[0],p[1],n.r,0,6.283);bx.fill();
-    if(n.tx){bx.globalAlpha=al*0.9;bx.fillText(n.tx,p[0]+4,p[1]+.5)}
   });
+  /* Blocked connections: large red X on the connection's midpoint */
+  for(var xi=0;xi<XL.length;xi++){
+    var xe=XL[xi],xa=P[xe.a],xb=P[xe.b];
+    if(xe.sm)continue;
+    if((xa[0]<vx0&&xb[0]<vx0)||(xa[0]>vx1&&xb[0]>vx1)||(xa[1]<vy0&&xb[1]<vy0)||(xa[1]>vy1&&xb[1]>vy1))continue;
+    ctl(xe,xa,xb,t);
+    var mx2=.25*xa[0]+.5*CC0+.25*xb[0],my2=.25*xa[1]+.5*CC1+.25*xb[1];
+    bx.globalAlpha=xe.ba*.6;bx.fillStyle="#07090c";bx.beginPath();bx.arc(mx2,my2,11,0,6.283);bx.fill();
+    bx.globalAlpha=xe.ba;bx.strokeStyle="#ff4545";bx.lineWidth=2.4;
+    bx.beginPath();bx.moveTo(mx2-8,my2-8);bx.lineTo(mx2+8,my2+8);bx.moveTo(mx2-8,my2+8);bx.lineTo(mx2+8,my2-8);bx.stroke();
+  }
+  bx.fillStyle="#7fa0c4";
+  /* Labels: one pass per level (micro level skipped on narrow screens). */
+  for(var lv=2;lv>=(NARROW?1:0);lv--){
+    bx.font=LFONT[lv];bx.globalAlpha=LAL[lv];
+    LI[lv].forEach(function(i){
+      var n=BN[i],p=P[i];
+      if(!n.sd||p[0]<vx0||p[0]>vx1||p[1]<vy0||p[1]>vy1)return;
+      bx.textAlign=n.sd>0?"left":"right";
+      bx.fillText(n.lb,p[0]+n.sd*(n.r+4),p[1]+.5+n.oy);
+    });
+  }
+  bx.textAlign="left";
+  });
+  bx.setTransform(BS,0,0,BS,0,0);
   bx.globalAlpha=1;
 
   if(!live)return;
@@ -445,8 +687,8 @@ if($("t-btn-measure"))$("t-btn-measure").addEventListener("click",function(){
   tOut("Re-measured just now: dom ready "+$("t-dom").textContent+", load finished "+$("t-load").textContent+", page weight "+$("t-size").textContent+" — the cells above are updated.");
 });
 if($("t-btn-network"))$("t-btn-network").addEventListener("click",function(){
-  var breaks=BE.filter(function(e){return e.fl}).length;
-  tOut(BN.length+" background nodes · "+BE.length+" connections · "+breaks+" of them marked as breaks (the × on the map). This is the blue network behind the page right now.");
+  var breaks=BE.filter(function(e){return e.bk}).length;
+  tOut(BN.length+" background nodes · "+BE.length+" connections · "+breaks+" blocked right now (the red × on the map) · "+NS+" signals moving between nodes. This is the blue network behind the page right now.");
 });
 if($("t-btn-third"))$("t-btn-third").addEventListener("click",function(){
   var res=(performance.getEntriesByType&&performance.getEntriesByType("resource"))||[];

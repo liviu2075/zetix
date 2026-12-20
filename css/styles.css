@@ -425,7 +425,7 @@ footer{
 
 
 /* ---- v21: populated content ---- */
-main{background:rgba(7,9,12,.66)}
+main{background:transparent}
 .kicker{text-transform:none;letter-spacing:.02em;color:var(--logo)}
 .wrap h2{max-width:22ch}
 .wrap.narrow h2{max-width:none}
