@@ -547,6 +547,11 @@ main{background:transparent}
 .nv-in{--w:76px;position:relative;width:var(--w);height:var(--w)}
 .nv-in svg{display:block;width:100%;height:100%;overflow:visible}
 .nv-c{position:absolute;top:-6px;bottom:-6px;left:calc(4.5% + var(--c) * 18.18%);width:18.3%;-webkit-tap-highlight-color:transparent}
+.nv-c[href="#what"]{--c:0}
+.nv-c[href="#steps"]{--c:1}
+.nv-c[href="#proof"]{--c:2}
+.nv-c[href="#verify"]{--c:3}
+.nv-c[href="#brief"]{--c:4}
 .nv .f,.nv .g{fill:#6b5026;transition:fill .35s}
 .nv .g{stroke:#6b5026;stroke-width:.35;stroke-linejoin:round;transition:fill .35s,stroke .35s}
 .nv .o{fill:none;stroke:#2a332e;stroke-width:1}
