@@ -4,7 +4,7 @@ if(!nav||!lab||!hero)return;
 var cols=[].slice.call(nav.querySelectorAll(".nv-c")),
     grp=[].slice.call(nav.querySelectorAll(".lc")),
     ids=["what","steps","proof","verify","brief"],
-    names=["What we do","Five steps","Live proof","Verify","Brief"],
+    names=["What we do","Five steps","Proof","Verify","Brief"],
     act=-1,hov=-1,tick=0;
 function paint(){
   nav.classList.toggle("show",act>=0);

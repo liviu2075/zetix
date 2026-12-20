@@ -6,12 +6,14 @@ Document viu. Se actualizează în același commit cu schimbarea.
 
 Pornit de la zetix_v18 (aprobat), apoi v19–v24 în sesiuni separate. Ultima versiune din fișiere separate: **v24** (sigla nouă, mobil). De aici înainte versiunile sunt commit-uri.
 
+Actualizare: domeniul canonic este exclusiv `https://zetix.dev` (fișierul `CNAME` cu vechiul domeniu, rămas de la GitHub Pages, a fost eliminat). Adresa publică unică de contact este `hello@zetix.dev`. Fonturile sunt auto-găzduite în `assets/fonts/` (@font-face în `css/styles.css`), fără dependențe Google Fonts.
+
 ## Pagina, de sus în jos
 
 1. **Hero** (scenă fixă 1280×800 în landscape, scenă separată pentru portret, scalată să încapă).
 2. **What we do**: Websites, Apps, Everything behind them.
 3. **Five steps**: Z Listen, E Design, T Build, I Prove, X Send. Fiecare literă are coloana ei de pătrate din siglă.
-4. **Live proof**: măsurători reale din browser, valorile în auriu.
+4. **Proof** („Don't take our word. Inspect the work.”): măsurători reale citite din browser (navigation/resource timing), valorile în auriu, inclusiv celula „background nodes” și progresul „scrolled %”. Butoane de test care rulează măsurători reale în tab și scriu rezultatul sub ele (re-măsurare, numărare noduri/conexiuni, cereri third-party, fonturi locale). Fără afirmații despre numărul de fișiere și fără statistici inventate.
 5. **Verify**: SecurityHeaders, SSL Labs, PageSpeed, MDN Observatory.
 6. **Brief**: formular care deschide un draft de email (mailto) sau copiază textul. Câmp opțional „Who sent you”.
 
@@ -28,7 +30,7 @@ Pornit de la zetix_v18 (aprobat), apoi v19–v24 în sesiuni separate. Ultima ve
 
 ## Cubul de navigare
 
-- Sus în dreapta, **este sigla**. Cinci coloane = cele cinci pagini (What, Steps, Proof, Verify, Brief). Coloana paginii curente se aprinde auriu; dedesubt apare numele ei.
+- Sus în dreapta, **este sigla**. Cinci coloane = cele cinci pagini (What, Steps, Proof, Verify, Brief) — la Proof eticheta este „Proof”, nu „Live proof”.
 - **Excepție: hero.** Cât timp hero-ul e pe ecran, cubul e ascuns.
 - Click pe o coloană duce la pagina ei.
 
@@ -48,12 +50,12 @@ Pornit de la zetix_v18 (aprobat), apoi v19–v24 în sesiuni separate. Ultima ve
 ## Mobil
 
 - Portret: constelație mai strânsă, etichete Listen…Send mari, titlul centrat sus; logica e în `js/main.js` (`setMode`, `layout`).
-- Pe ecrane mici: 90 de noduri în fundal (față de 210), DPR maxim 1,5, halo redesenat la fiecare al doilea cadru, câmpuri de 16 px (fără zoom pe iOS).
+- Rețeaua de fundal: exact 125 de noduri (5×5×5), identificate cu cele 125 de valori base-5 de la `000` la `444` (prima cifră = grupa, 5 grupe × 25), generate determinist din același PRNG cu seed; ierarhie de dimensiuni 77 mici / 38 medii / 10 ancore, doar 6 noduri cu etichetă vizibilă. Pe ecrane mici se păstrează DPR maxim 1,5, halo redesenat la fiecare al doilea cadru, câmpuri de 16 px (fără zoom pe iOS).
 - Verificat în browser headless la 390×664 și 1440×900; **neverificat pe telefon real**.
 
 ## De făcut (propuneri rămase)
 
 - Indiciu discret că cubul se poate apăsa (pulsație sau „click” după câteva secunde).
 - Formular real: Cloudflare Worker care primește brief-ul și trimite email, cu anti-spam.
-- Imagine Open Graph (1200×630, PNG) și `canonical` odată ce domeniul e live.
+- Imagine Open Graph (1200×630, PNG). `canonical` este deja setat pe `https://zetix.dev/`.
 - Pauză pentru constelația de fundal când tab-ul sau hero-ul nu e vizibil, pe lângă ce există.

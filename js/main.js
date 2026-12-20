@@ -40,20 +40,34 @@ function ease(v){v=cl(v);return v*v*(3-2*v)}
 function rnd(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 var R=rnd(5),BN=[],BE=[];
-for(var i=0;i<(NARROW?90:210);i++)BN.push({nx:R(),ny:R(),a1:.3+R()*.6,a2:.3+R()*.6,p1:R()*6.3,p2:R()*6.3,big:R()<.55});
+/* Background network: exactly 125 nodes = 5x5x5, generated in id order.
+   Ids are the 125 three-digit base-5 values 000..444; the first digit is the
+   group (5 groups of 25), not a screen region — positions are drawn from the
+   same seeded PRNG for every node, so a node keeps its id, tier, size,
+   brightness and label on every load. Tier quotas (10 large anchors,
+   38 medium, 77 small) are shuffled once with the seeded PRNG; only 6 of the
+   large nodes carry a visible label (their base-5 id). */
+var tiers=[];
+for(var ti=0;ti<125;ti++)tiers.push(ti<10?2:ti<48?1:0);
+for(var ts=tiers.length-1;ts>0;ts--){var tj=(R()*(ts+1))|0,tt=tiers[ts];tiers[ts]=tiers[tj];tiers[tj]=tt}
+var namedCount=0;
+for(var i=0;i<125;i++){
+  var bg=(i/25)|0,bd2=((i/5)|0)%5,bd3=i%5,tier=tiers[i];
+  var named=tier===2&&namedCount<6;
+  if(named)namedCount++;
+  var bid=""+bg+bd2+bd3;
+  BN.push({id:bid,grp:bg,tier:tier,
+    nx:R(),ny:R(),a1:.3+R()*.6,a2:.3+R()*.6,p1:R()*6.3,p2:R()*6.3,
+    r:tier===2?2.1:tier===1?1.35:.9,
+    br:.8+R()*.35,
+    tx:named?bid:""});
+}
 for(var i=0;i<BN.length;i++)for(var j=0;j<2;j++)for(var n=0;n<40;n++){
   var b=(R()*BN.length)|0,dx=(BN[b].nx-BN[i].nx)*1.6,dy=BN[b].ny-BN[i].ny;
   if(b!=i&&dx*dx+dy*dy<(NARROW?0.1:0.045)){BE.push({a:i,b:b,k:BE.length,br:R()<.3});break}
 }
 if($("t-nodes"))$("t-nodes").textContent=BN.length;
 BE.forEach(function(e){e.fl=(e.k*29)%100<24;e.pd=7+((e.k*37)%100)/9;e.ph=((e.k*53)%100)/100});
-var GA="0123456789abcdefghijklmnopqrstuvwxyz";
-BN.forEach(function(nd){
-  var L=5+((R()*7)|0),a=[];
-  for(var j=0;j<L;j++)a.push(j==L-3?".":GA[(R()*GA.length)|0]);
-  nd.tx=a.join("");
-});
-
 if(document.fonts&&document.fonts.load)document.fonts.load("300 8px 'JetBrains Mono'");
 
 V.forEach(function(v,i){
@@ -242,8 +256,8 @@ function render(now){
   bx.fillStyle="#7fa0c4";bx.font="300 8px 'JetBrains Mono',monospace";bx.textBaseline="middle";
   BN.forEach(function(n,i){
     var p=P[i],al=(reduce?.75:.5+.35*Math.sin(t*1.3+i*2.1))*bgBase;
-    bx.globalAlpha=al;bx.beginPath();bx.arc(p[0],p[1],1.2,0,6.283);bx.fill();
-    if(n.big){bx.globalAlpha=al*0.9;bx.fillText(n.tx,p[0]+4,p[1]+.5)}
+    bx.globalAlpha=al*(n.tier===2?1:n.tier===1?.85:.62)*n.br;bx.beginPath();bx.arc(p[0],p[1],n.r,0,6.283);bx.fill();
+    if(n.tx){bx.globalAlpha=al*0.9;bx.fillText(n.tx,p[0]+4,p[1]+.5)}
   });
   bx.globalAlpha=1;
 
@@ -390,26 +404,30 @@ if(rmQuery.addEventListener){
   });
 }
 
-/* TELEMETRY */
-/* page size = the HTML plus the site's own CSS and JS (measured once, after load, over http/https) */
-var ownBytes=0,ownDone=false;
-function measureOwn(){
-  if(ownDone||!window.fetch||!/^https?:$/.test(location.protocol))return;
-  ownDone=true;
-  var base=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"");
-  var urls=(performance.getEntriesByType("resource")||[]).map(function(r){return r.name}).filter(function(n){return n.indexOf(base)===0});
-  Promise.all(urls.map(function(u){
-    return fetch(u).then(function(r){return r.blob()}).then(function(b){return b.size}).catch(function(){return 0});
-  })).then(function(a){ownBytes=a.reduce(function(x,y){return x+y},0)});
-}
-window.addEventListener("load",measureOwn);
-
+/* TELEMETRY — Proof section: values read from this browser's navigation and
+   resource timing entries for this page. No extra requests are made to
+   measure them. Over file:// there are no timing entries, so cells say n/a. */
 function updateTelemetry(){
   var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
-  $("t-dom").textContent=nav?Math.round(nav.domContentLoadedEventEnd)+" ms":"n/a";
+  var res=(performance.getEntriesByType&&performance.getEntriesByType("resource"))||[];
+  $("t-dom").textContent=nav&&nav.domContentLoadedEventEnd?Math.round(nav.domContentLoadedEventEnd)+" ms":"n/a";
+  $("t-load").textContent=nav&&nav.loadEventEnd?Math.round(nav.loadEventEnd)+" ms":(nav?"…":"n/a");
+  var paints=performance.getEntriesByType&&performance.getEntriesByType("paint");
+  var fp=paints&&paints.filter(function(p){return p.name==="first-contentful-paint"})[0];
+  $("t-fp").textContent=fp?Math.round(fp.startTime)+" ms":"n/a";
   $("t-rm").textContent=reduce?"reduce":"no-preference";
-  var bytes=new Blob([document.documentElement.outerHTML]).size+ownBytes;
-  $("t-size").textContent=(bytes/1024).toFixed(1)+" KB";
+  var entries=nav?[nav].concat(res):res;
+  var enc=0,dec=0;
+  entries.forEach(function(r){enc+=r.encodedBodySize||0;dec+=r.decodedBodySize||0});
+  var bytes=enc||dec;
+  $("t-size").textContent=bytes?(bytes/1024).toFixed(1)+" KB":"n/a";
+  var overHttp=/^https?:$/.test(location.protocol);
+  $("t-req").textContent=overHttp?String(res.length):"n/a";
+  var third=0;
+  if(overHttp)res.forEach(function(r){
+    try{if(new URL(r.name).origin!==location.origin)third++}catch(e){third++}
+  });
+  $("t-third").textContent=overHttp?String(third):"n/a";
   var fpsEl=$("t-fps");
   if(fpsSamples.length&&!reduce){
     var avg=fpsSamples.reduce(function(a,b){return a+b},0)/fpsSamples.length;
@@ -419,9 +437,36 @@ function updateTelemetry(){
   }
 }
 
-/* AUDIT LINKS */
-var isLocal=!location.hostname||location.hostname==="localhost"||location.hostname==="127.0.0.1";
-var targetHost=isLocal?"zetix.ro":location.hostname;
+/* PROOF TEST BUTTONS — each runs a real check in this tab and writes the
+   result into #t-result. Nothing is sent anywhere. */
+function tOut(msg){var el=$("t-result");if(el)el.textContent=msg}
+if($("t-btn-measure"))$("t-btn-measure").addEventListener("click",function(){
+  updateTelemetry();
+  tOut("Re-measured just now: dom ready "+$("t-dom").textContent+", load finished "+$("t-load").textContent+", page weight "+$("t-size").textContent+" — the cells above are updated.");
+});
+if($("t-btn-network"))$("t-btn-network").addEventListener("click",function(){
+  var breaks=BE.filter(function(e){return e.fl}).length;
+  tOut(BN.length+" background nodes · "+BE.length+" connections · "+breaks+" of them marked as breaks (the × on the map). This is the blue network behind the page right now.");
+});
+if($("t-btn-third"))$("t-btn-third").addEventListener("click",function(){
+  var res=(performance.getEntriesByType&&performance.getEntriesByType("resource"))||[];
+  if(!/^https?:$/.test(location.protocol)){tOut("No resource timing over "+location.protocol+" — serve the page over http(s) and run this again.");return}
+  var third=res.filter(function(r){try{return new URL(r.name).origin!==location.origin}catch(e){return true}});
+  tOut(third.length?third.length+" third-party request(s) on this load: "+third.map(function(r){try{return new URL(r.name).origin}catch(e){return r.name}}).join(", "):"0 third-party requests — all "+res.length+" resources on this load came from "+location.origin+".");
+});
+if($("t-btn-fonts"))$("t-btn-fonts").addEventListener("click",function(){
+  var wanted=[["Space Grotesk",300],["Space Grotesk",500],["JetBrains Mono",300],["JetBrains Mono",400],["JetBrains Mono",700]];
+  if(!document.fonts||!document.fonts.load){tOut("This browser does not expose the Font Loading API, so fonts cannot be checked this way.");return}
+  Promise.all(wanted.map(function(w){return document.fonts.load(w[1]+" 16px '"+w[0]+"'")})).then(function(results){
+    var loaded=results.filter(function(r){return r.length&&r[0].status==="loaded"}).length;
+    var res=(performance.getEntriesByType&&performance.getEntriesByType("resource"))||[];
+    var google=res.filter(function(r){return /fonts\.(googleapis|gstatic)\.com/.test(r.name)}).length;
+    tOut(loaded+" of "+wanted.length+" font variants the page uses are loaded from assets/fonts/ · "+google+" requests to Google Fonts on this load.");
+  },function(){tOut("Font check failed in this browser.")});
+});
+
+/* AUDIT LINKS — the canonical domain, also when previewed locally */
+var targetHost="zetix.dev";
 var targetUrl=encodeURIComponent("https://"+targetHost+"/");
 document.querySelectorAll("#audit-links a").forEach(function(a){
   a.href=a.dataset.tpl.replace("{H}",targetUrl).replace("{D}",encodeURIComponent(targetHost));
@@ -438,7 +483,7 @@ $("brief-form").addEventListener("submit",function(e){
   e.preventDefault();
   var body=encodeURIComponent(buildBriefText());
   var subj=encodeURIComponent("zetix brief: "+($("b-scope").value.trim()||"new project"));
-  location.href="mailto:hello@"+targetHost+"?subject="+subj+"&body="+body;
+  location.href="mailto:hello@zetix.dev?subject="+subj+"&body="+body;
   $("b-status").textContent="mail draft triggered";
 });
 $("b-copy").addEventListener("click",function(){

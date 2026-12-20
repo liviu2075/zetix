@@ -1,6 +1,6 @@
 # zetix
 
-Landing page pentru zetix (site-uri și aplicații). HTML, CSS și JavaScript simplu: fără backend, fără build, fără dependențe în afară de fonturile Google (Space Grotesk, JetBrains Mono).
+Landing page pentru zetix (site-uri și aplicații). HTML, CSS și JavaScript simplu: fără backend, fără build, fără dependențe externe. Fonturile (Space Grotesk, JetBrains Mono) sunt auto-găzduite în `assets/fonts/`. Domeniul canonic este `https://zetix.dev`, iar adresa publică de contact este `hello@zetix.dev`.
 
 ## Structură
 
@@ -9,9 +9,9 @@ index.html          pagina (hero + cinci pagini: what, steps, proof, verify, bri
 css/styles.css      tot stilul
 js/main.js          hero interactiv, constelația de fundal, telemetrie, formularul brief
 js/nav.js           cubul de navigare (sigla, o coloană per pagină)
-assets/             sigla (favicon.svg, logo.svg) și iconița iOS (apple-touch-icon.png)
+assets/             sigla (favicon.svg, logo.svg), iconița iOS (apple-touch-icon.png) și fonturile locale (fonts/)
+assets/fonts/       WOFF2: Space Grotesk 300/500, JetBrains Mono 300/400/700 (latin + latin-ext)
 docs/DECIZII.md     ce s-a decis și ce trebuie păstrat între versiuni
-CNAME               domeniul pentru GitHub Pages (zetix.ro)
 ```
 
 ## Rulare locală
@@ -28,8 +28,8 @@ apoi `http://localhost:8000`.
 
 1. Repo pe GitHub, fișierele la rădăcină, branch `main`.
 2. Settings → Pages → *Deploy from a branch* → `main` / `/ (root)`.
-3. Custom domain: `zetix.ro` (fișierul `CNAME` îl setează deja). Bifează *Enforce HTTPS* după ce apare certificatul.
-4. Cloudflare DNS, pentru `zetix.ro`: patru înregistrări `A` către `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` și un `CNAME` pentru `www` către `<utilizator>.github.io`. Lasă-le pe *DNS only* (norișor gri) până se emite certificatul, apoi poți activa proxy-ul.
+3. Custom domain: `zetix.dev` (domeniul canonic din HTML este `https://zetix.dev/`). Bifează *Enforce HTTPS* după ce apare certificatul. Fișierul `CNAME` vechi a fost eliminat din repo.
+4. Cloudflare DNS, pentru `zetix.dev`: patru înregistrări `A` către `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` și un `CNAME` pentru `www` către `<utilizator>.github.io`. Lasă-le pe *DNS only* (norișor gri) până se emite certificatul, apoi poți activa proxy-ul.
 
 Adresele IP sunt cele din documentația GitHub Pages; verific-le acolo dacă ceva nu merge.
 
