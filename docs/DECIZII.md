@@ -13,9 +13,9 @@ Actualizare: domeniul canonic este exclusiv `https://zetix.dev` (fișierul `CNAM
 1. **Hero** (scenă fixă 1280×800 în landscape, scenă separată pentru portret, scalată să încapă).
 2. **What we do**: Websites, Apps, Everything behind them.
 3. **Five steps**: Z Listen, E Design, T Build, I Prove, X Send. Fiecare literă are coloana ei de pătrate din siglă.
-4. **Proof** („Don't take our word. Inspect the work.”): măsurători reale citite din browser (navigation/resource timing), valorile în auriu, inclusiv celula „background nodes” și progresul „scrolled %”. Butoane de test care rulează măsurători reale în tab și scriu rezultatul sub ele (re-măsurare, numărare noduri/conexiuni, cereri third-party, fonturi locale). Fără afirmații despre numărul de fișiere și fără statistici inventate.
-5. **Verify**: SecurityHeaders, SSL Labs, PageSpeed, MDN Observatory.
-6. **Brief**: formular care deschide un draft de email (mailto) sau copiază textul. Câmp opțional „Who sent you”.
+4. **Proof** („Don't take our word. Inspect the work.”): măsurători reale citite din browser (navigation/resource timing), valorile în auriu, inclusiv celula „background nodes” și progresul „scrolled %”. Butoane de test care rulează măsurători reale în tab și scriu rezultatul sub ele (reîmprospătare citiri, numărare noduri/conexiuni, cereri third-party, fonturi locale). Fără afirmații despre numărul de fișiere și fără statistici inventate. Ce numără fiecare celulă este descris în comentariul din `js/main.js` și în nota din pagină. Link text discret către repository.
+5. **Verify**: SecurityHeaders, SSL Labs, PageSpeed, MDN Observatory. Destinația finală este direct în `href` în HTML (funcționează și fără JavaScript).
+6. **Brief**: formular care deschide un draft de email (mailto) sau copiază textul. Câmp opțional „Who sent you”. Logica este în `js/brief.js`, separat de grafică.
 
 ## Hero: flux și gusturi stabilite
 
@@ -56,6 +56,20 @@ Actualizare: domeniul canonic este exclusiv `https://zetix.dev` (fișierul `CNAM
 - Secțiunile (`main`) nu mai au voal întunecat peste fundal: rețeaua albastră are aceeași luminozitate în hero și pe pagini. Cardurile își păstrează panoul propriu.
 - Trafic în rețea: 160 de semnale independente circulă de la nod la nod pe conexiunile existente (231 pe desktop, 248 pe ecrane înguste), aleg conexiunea următoare la fiecare nod în funcție de încărcare, fără rute prestabilite și fără întoarcere imediată. Maximum 9 conexiuni blocate simultan (5 la început, eșalonate, apoi apar și expiră dinamic), fiecare cu un X roșu mare pe mijlocul conexiunii; blocajul este o barieră reală: semnalele se opresc înaintea X-ului, se întorc la nodul de unde au venit și își caută altă cale. Cu `prefers-reduced-motion`: fără trafic, 5 X-uri statice. Codul nu atinge PRNG-ul cu seed (traficul folosește `Math.random`).
 - Verificat în browser headless la 390×664 și 1440×900; **neverificat pe telefon real**.
+
+## Faza 1: încredere, Proof, accesibilitate
+
+- FPS: media pe ultimele 5 s calculată din intervalele reale dintre cadre (cadre / timp scurs), plus cel mai lent cadru și câte au depășit 50 ms. Intervalul `dt` al simulării rămâne limitat la 50 ms, dar nu mai e folosit la măsurare. Fereastra se golește la fiecare `startLoop`.
+- Date transferate: `transferSize` (cu headere) separat de `encodedBodySize` (corpul comprimat). Fișierele servite din cache (transfer 0, corp > 0) și intrările fără nicio valoare sunt numărate separat, nu amestecate în total.
+- Eticheta „first contentful paint” (valoarea citită era deja FCP; eticheta spunea „first paint”). Dacă browserul nu raportează FCP, celula spune „not reported”.
+- „Resources loaded” = intrările Resource Timing, fără documentul HTML. Cererile blocate de browser sau de extensii pot lipsi.
+- Reduced motion: celula spune „on / off / unknown”, iar butonul „Count nodes & connections” spune 0 semnale în mișcare cu mișcare redusă (traficul este oprit).
+- Testul fonturilor este doar de citire: citește `document.fonts` și intrările Resource Timing, nu cere nimic singur. Numește fișierele eșuate.
+- „Refresh readings” doar reîmprospătează citirile; nu pretinde că reia navigarea. Dom ready, load și FCP aparțin încărcării inițiale.
+- Controlul Back (`#bk`) este `visibility:hidden` cât timp nu e activ (nu mai e oprire Tab). Focusul trece pe `#bk` la deschiderea scenei și revine pe `#hit` la Back.
+- Brief: câmpul obligatoriu nu acceptă doar spații; câmpurile nu sunt golite niciodată. Clipboard refuzat sau lipsă: textul apare selectat într-un câmp doar-citire. Mesajul după mailto nu spune „trimis”. Un mailto prea lung (peste ~1900 de caractere) nu se încearcă; se oferă copierea manuală.
+- Adresa de contact este învelită în `<!--email_off-->` ca Cloudflare să nu o transforme în „[email protected]” (care cere JavaScript). De verificat după publicare cu `curl`.
+- `form-action 'none'` din CSP rămâne: draftul de email se deschide printr-un `<a href="mailto:…">` creat de script, nu prin trimiterea formularului.
 
 ## De făcut (propuneri rămase)
 

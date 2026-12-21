@@ -322,7 +322,7 @@ function spark(L){
   cx.shadowBlur=0;
 }
 
-var fr=0,live=0,last=0,t0=0,go=0,E=0,mx=-999,my=-999,nd=0,tn=0,rafId=0,fpsSamples=[],scrollPct=0;
+var fr=0,live=0,last=0,t0=0,go=0,E=0,mx=-999,my=-999,nd=0,tn=0,rafId=0,ftT=[],ftD=[],FT_WIN=5000,scrollPct=0;
 var S=[],tm=[];
 function T(f,ms){tm.push(setTimeout(f,ms))}
 function clearTimers(){tm.forEach(clearTimeout);tm=[]}
@@ -354,9 +354,11 @@ function sg(m){
 }
 
 function render(now){
-  var dt=Math.min(.05,(now-last)/1000)||.016;
+  var raw=now-last,dt=Math.min(.05,raw/1000)||.016;
   last=now;
-  if(dt>0){fpsSamples.push(1/dt);if(fpsSamples.length>30)fpsSamples.shift()}
+  /* Frame-rate measurement uses the real interval between frames (raw, in ms). dt above is
+     clamped, but only for the simulation. The window is the last FT_WIN ms. */
+  if(raw>0&&!reduce){ftT.push(now);ftD.push(raw);while(ftT.length>1&&now-ftT[0]>FT_WIN){ftT.shift();ftD.shift()}}
   cx.clearRect(0,0,1280,800);
   bx.clearRect(0,0,CW,CH);
 
@@ -550,6 +552,7 @@ function loop(now){
 }
 function startLoop(){
   if(document.hidden)return;
+  ftT.length=0;ftD.length=0;
   last=performance.now();
   if(reduce){render(last);return}
   if(!rafId)rafId=requestAnimationFrame(loop);
@@ -568,6 +571,8 @@ function hand(){
 $("hit").onclick=function(){
   clearTimers();
   st.classList.add("live");
+  /* #hit disappears now: keyboard focus moves to the Back control, the only control left in the hero. */
+  $("bk").focus({preventScroll:true});
   if(reduce){sg(2);hand();return}
   sg(1);
   T(function(){sg(2)},1500);
@@ -584,6 +589,8 @@ $("bk").onclick=function(){
   void st.offsetWidth;
   st.classList.remove("snap");
   if(reduce)render(performance.now());
+  /* #bk becomes hidden now: focus goes back to the control that opened the scene. */
+  $("hit").focus({preventScroll:true});
 };
 
 function mv(e){
@@ -640,15 +647,34 @@ document.addEventListener("visibilitychange",function(){
 if(rmQuery.addEventListener){
   rmQuery.addEventListener("change",function(e){
     reduce=e.matches;
-    $("t-rm").textContent=reduce?"reduce":"no-preference";
     stopLoop();
     startLoop();
+    updateTelemetry();
   });
 }
 
 /* TELEMETRY — Proof section: values read from this browser's navigation and
    resource timing entries for this page. No extra requests are made to
-   measure them. Over file:// there are no timing entries, so cells say n/a. */
+   measure them. Over file:// there are no timing entries, so cells say n/a.
+   What each cell counts:
+   - dom ready / load finished / first contentful paint: the original page load; they do not change.
+   - data transferred: sum of transferSize (headers + body) over the HTML page and its resources.
+     A cached file reports transferSize 0 but still an encoded size, so it is counted as "from cache".
+     An entry with both at 0 is "not reported" (the browser hides it).
+   - encoded body: sum of encodedBodySize (compressed body, no headers).
+   - resources loaded: the number of resource timing entries, i.e. what the page requested,
+     not counting the HTML page itself.
+   - frame rate: frames / elapsed time over the last FT_WIN ms, plus the slowest single frame. */
+var rmKnown=rmQuery.media!=="not all";
+function kb(b){return (b/1024).toFixed(1)+" KB"}
+function setSub(id,txt){var el=$(id);if(el)el.textContent=txt}
+function frameStats(){
+  var n=ftD.length;
+  if(n<20)return null;
+  var sum=0,worst=0,slow=0,i,d;
+  for(i=0;i<n;i++){d=ftD[i];sum+=d;if(d>worst)worst=d;if(d>50)slow++}
+  return{fps:1000*n/sum,worst:worst,slow:slow,n:n};
+}
 function updateTelemetry(){
   var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
   var res=(performance.getEntriesByType&&performance.getEntriesByType("resource"))||[];
@@ -656,26 +682,40 @@ function updateTelemetry(){
   $("t-load").textContent=nav&&nav.loadEventEnd?Math.round(nav.loadEventEnd)+" ms":(nav?"…":"n/a");
   var paints=performance.getEntriesByType&&performance.getEntriesByType("paint");
   var fp=paints&&paints.filter(function(p){return p.name==="first-contentful-paint"})[0];
-  $("t-fp").textContent=fp?Math.round(fp.startTime)+" ms":"n/a";
-  $("t-rm").textContent=reduce?"reduce":"no-preference";
-  var entries=nav?[nav].concat(res):res;
-  var enc=0,dec=0;
-  entries.forEach(function(r){enc+=r.encodedBodySize||0;dec+=r.decodedBodySize||0});
-  var bytes=enc||dec;
-  $("t-size").textContent=bytes?(bytes/1024).toFixed(1)+" KB":"n/a";
+  $("t-fp").textContent=fp?Math.round(fp.startTime)+" ms":"not reported";
+  $("t-rm").textContent=reduce?"on":(rmKnown?"off":"unknown");
+  setSub("t-rm-sub",reduce?"animation and traffic are off":(rmKnown?"full animation":"this browser does not report it"));
   var overHttp=/^https?:$/.test(location.protocol);
+  var entries=nav?[nav].concat(res):res;
+  var tr=0,enc=0,cached=0,unrep=0;
+  entries.forEach(function(r){
+    var t=r.transferSize||0,e=r.encodedBodySize||0;
+    tr+=t;enc+=e;
+    if(!t&&e)cached++;else if(!t&&!e)unrep++;
+  });
+  if(overHttp&&entries.length){
+    $("t-size").textContent=kb(tr);
+    setSub("t-size-sub","encoded body "+kb(enc)+(cached?" · "+cached+" from cache":"")+(unrep?" · "+unrep+" not reported":""));
+  }else{
+    $("t-size").textContent="n/a";
+    setSub("t-size-sub","no timing entries over "+location.protocol);
+  }
   $("t-req").textContent=overHttp?String(res.length):"n/a";
   var third=0;
   if(overHttp)res.forEach(function(r){
     try{if(new URL(r.name).origin!==location.origin)third++}catch(e){third++}
   });
   $("t-third").textContent=overHttp?String(third):"n/a";
-  var fpsEl=$("t-fps");
-  if(fpsSamples.length&&!reduce){
-    var avg=fpsSamples.reduce(function(a,b){return a+b},0)/fpsSamples.length;
-    fpsEl.textContent=Math.round(avg)+" fps";
+  var fpsEl=$("t-fps"),fs=frameStats();
+  if(reduce){
+    fpsEl.textContent="static";
+    setSub("t-fps-sub","reduced motion: no animation loop");
+  }else if(fs){
+    fpsEl.textContent=Math.round(fs.fps)+" fps";
+    setSub("t-fps-sub","slowest frame "+Math.round(fs.worst)+" ms · "+fs.slow+" of "+fs.n+" over 50 ms (last "+(FT_WIN/1000)+" s)");
   }else{
-    fpsEl.textContent=reduce?"static (reduced-motion)":"sampling…";
+    fpsEl.textContent="sampling…";
+    setSub("t-fps-sub","");
   }
 }
 
@@ -684,11 +724,13 @@ function updateTelemetry(){
 function tOut(msg){var el=$("t-result");if(el)el.textContent=msg}
 if($("t-btn-measure"))$("t-btn-measure").addEventListener("click",function(){
   updateTelemetry();
-  tOut("Re-measured just now: dom ready "+$("t-dom").textContent+", load finished "+$("t-load").textContent+", page weight "+$("t-size").textContent+" — the cells above are updated.");
+  /* This reads the browser's timing entries again. It does not reload or re-run the page load. */
+  tOut("Readings refreshed from the browser's timing entries. Dom ready ("+$("t-dom").textContent+"), load finished ("+$("t-load").textContent+") and first contentful paint ("+$("t-fp").textContent+") belong to this page's original load and stay the same until you reload the page. Data transferred, resources loaded and frame rate are current as of now.");
 });
 if($("t-btn-network"))$("t-btn-network").addEventListener("click",function(){
   var breaks=BE.filter(function(e){return e.bk}).length;
-  tOut(BN.length+" background nodes · "+BE.length+" connections · "+breaks+" blocked right now (the red × on the map) · "+NS+" signals moving between nodes. This is the blue network behind the page right now.");
+  if(reduce)tOut(BN.length+" background nodes · "+BE.length+" connections · "+breaks+" blocked, drawn static (the red × on the map) · 0 signals moving: reduced motion turns the traffic off. This is the blue network behind the page right now.");
+  else tOut(BN.length+" background nodes · "+BE.length+" connections · "+breaks+" blocked right now (the red × on the map) · "+NS+" signals moving between nodes. This is the blue network behind the page right now.");
 });
 if($("t-btn-third"))$("t-btn-third").addEventListener("click",function(){
   var res=(performance.getEntriesByType&&performance.getEntriesByType("resource"))||[];
@@ -697,48 +739,25 @@ if($("t-btn-third"))$("t-btn-third").addEventListener("click",function(){
   tOut(third.length?third.length+" third-party request(s) on this load: "+third.map(function(r){try{return new URL(r.name).origin}catch(e){return r.name}}).join(", "):"0 third-party requests — all "+res.length+" resources on this load came from "+location.origin+".");
 });
 if($("t-btn-fonts"))$("t-btn-fonts").addEventListener("click",function(){
-  var wanted=[["Space Grotesk",300],["Space Grotesk",500],["JetBrains Mono",300],["JetBrains Mono",400],["JetBrains Mono",700]];
-  if(!document.fonts||!document.fonts.load){tOut("This browser does not expose the Font Loading API, so fonts cannot be checked this way.");return}
-  Promise.all(wanted.map(function(w){return document.fonts.load(w[1]+" 16px '"+w[0]+"'")})).then(function(results){
-    var loaded=results.filter(function(r){return r.length&&r[0].status==="loaded"}).length;
-    var res=(performance.getEntriesByType&&performance.getEntriesByType("resource"))||[];
-    var google=res.filter(function(r){return /fonts\.(googleapis|gstatic)\.com/.test(r.name)}).length;
-    tOut(loaded+" of "+wanted.length+" font variants the page uses are loaded from assets/fonts/ · "+google+" requests to Google Fonts on this load.");
-  },function(){tOut("Font check failed in this browser.")});
-});
-
-/* AUDIT LINKS — the canonical domain, also when previewed locally */
-var targetHost="zetix.dev";
-var targetUrl=encodeURIComponent("https://"+targetHost+"/");
-document.querySelectorAll("#audit-links a").forEach(function(a){
-  a.href=a.dataset.tpl.replace("{H}",targetUrl).replace("{D}",encodeURIComponent(targetHost));
-});
-
-/* BRIEF CTA */
-function buildBriefText(){
-  var scope=$("b-scope").value.trim()||"(no scope)";
-  var notes=$("b-notes").value.trim()||"(none)";
-  var ref=$("b-ref").value.trim();
-  return "zetix brief\nscope: "+scope+"\nconstraints: "+notes+(ref?"\nsent by: "+ref:"")+"\nfrom: "+targetHost;
-}
-$("brief-form").addEventListener("submit",function(e){
-  e.preventDefault();
-  var body=encodeURIComponent(buildBriefText());
-  var subj=encodeURIComponent("zetix brief: "+($("b-scope").value.trim()||"new project"));
-  location.href="mailto:hello@zetix.dev?subject="+subj+"&body="+body;
-  $("b-status").textContent="mail draft triggered";
-});
-$("b-copy").addEventListener("click",function(){
-  var txt=buildBriefText();
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(function(){
-      $("b-status").textContent="copied to clipboard";
-    }).catch(function(){
-      $("b-status").textContent="clipboard blocked";
-    });
-  }else{
-    $("b-status").textContent="clipboard unavailable";
-  }
+  /* Read-only. This check never loads, requests or triggers any font itself: it reports what the
+     page's own @font-face rules did on their own, plus the font requests the browser logged. */
+  if(!document.fonts||!document.fonts.forEach){tOut("This browser does not expose the Font Loading API, so fonts cannot be inspected this way.");return}
+  var c={loaded:0,loading:0,unloaded:0,error:0},bad=[];
+  document.fonts.forEach(function(f){
+    c[f.status]=(c[f.status]||0)+1;
+    if(f.status==="error")bad.push(f.family.replace(/['"]/g,"")+" "+f.weight);
+  });
+  var total=c.loaded+c.loading+c.unloaded+c.error;
+  var res=(performance.getEntriesByType&&performance.getEntriesByType("resource"))||[];
+  var files=res.filter(function(r){return /\.woff2?(\?|$)/.test(r.name)});
+  var local=files.filter(function(r){try{var u=new URL(r.name);return u.origin===location.origin&&/\/assets\/fonts\//.test(u.pathname)}catch(e){return false}}).length;
+  var google=res.filter(function(r){return /fonts\.(googleapis|gstatic)\.com/.test(r.name)}).length;
+  if(!total){tOut("No @font-face rules were found, so there is nothing to inspect.");return}
+  var msg=c.loaded+" of "+total+" declared font files are loaded, "+local+" font request(s) from assets/fonts/ on this address and "+google+" to Google Fonts. "+
+    "The other "+(total-c.loaded)+" are declared but not needed by this page's text so far; this check does not load them.";
+  if(c.error)msg=c.error+" font file(s) failed to load ("+bad.join(", ")+"): the page is falling back to system fonts. "+c.loaded+" of "+total+" loaded, "+google+" request(s) to Google Fonts.";
+  else if(c.loading)msg+=" "+c.loading+" still loading: run the check again in a moment.";
+  tOut(msg);
 });
 
 if(document.fonts&&document.fonts.load)document.fonts.load("300 26px 'Space Grotesk'").then(fitSub,function(){});

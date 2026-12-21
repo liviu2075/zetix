@@ -7,7 +7,8 @@ Landing page pentru zetix (site-uri și aplicații). HTML, CSS și JavaScript si
 ```
 index.html          pagina (hero + cinci pagini: what, steps, proof, verify, brief)
 css/styles.css      tot stilul
-js/main.js          hero interactiv, constelația de fundal, telemetrie, formularul brief
+js/main.js          hero interactiv, constelația de fundal, telemetria din Proof
+js/brief.js         formularul brief (validare, draft de email, copiere); independent de main.js
 js/nav.js           cubul de navigare (sigla, o coloană per pagină)
 assets/             sigla (favicon.svg, logo.svg), iconița iOS (apple-touch-icon.png) și fonturile locale (fonts/)
 assets/fonts/       WOFF2: Space Grotesk 300/500, JetBrains Mono 300/400/700 (latin + latin-ext)

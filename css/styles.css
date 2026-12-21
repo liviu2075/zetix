@@ -405,8 +405,13 @@ textarea{min-height:92px;resize:vertical}
 .btn.sec-btn:hover{border-color:var(--logo)}
 .status-msg{
   font:400 var(--type-mono) 'JetBrains Mono',monospace;
-  color:var(--ok);
+  color:var(--mu);
 }
+.status-msg.ok{color:var(--ok)}
+.status-msg.err{color:#ff8a80}
+input[aria-invalid="true"]{border-color:#ff8a80}
+#b-manual{margin:16px 0}
+#b-manual textarea{min-height:132px}
 
 footer{
   position:relative;
@@ -480,6 +485,7 @@ main{background:transparent}
 }
 .ro > div{border-top:1px solid var(--line);padding:14px 0 22px}
 .ro .mono-val{font-size:clamp(17px,1.7vw,22px);color:var(--logo)}
+.ro .ro-sub{display:block;margin-top:6px;font:400 12px 'JetBrains Mono',monospace;line-height:1.4;color:var(--dim)}
 .sub-h{margin:0 0 14px;font-size:16px;font-weight:500;color:var(--tx)}
 .note{margin:14px 0 0;font:400 var(--type-mono) 'JetBrains Mono',monospace;color:var(--dim)}
 .note a,footer a{text-decoration:underline;text-underline-offset:3px}
@@ -514,12 +520,13 @@ main{background:transparent}
   border-radius:4px;
   cursor:pointer;
   opacity:0;
+  visibility:hidden;
   pointer-events:none;
-  transition:opacity 1s,border-color .25s;
+  transition:opacity 1s,visibility 0s 1s,border-color .25s;
 }
 #bk svg{display:block;width:52px;height:52px}
 #bk:hover{border-color:var(--logo)}
-#st.live ~ #bk{opacity:1;pointer-events:auto}
+#st.live ~ #bk{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 1s,visibility 0s 0s,border-color .25s}
 
 #st.pt{--type-display:clamp(24px,6.8vw,34px)}
 #st.pt #h2{left:0;right:0;top:12px;text-align:center}

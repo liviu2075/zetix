@@ -150,25 +150,27 @@
       <div class="ro">
         <div><span class="mono-sub">dom ready</span><div class="mono-val" id="t-dom">&mdash;</div></div>
         <div><span class="mono-sub">load finished</span><div class="mono-val" id="t-load">&mdash;</div></div>
-        <div><span class="mono-sub">page weight, as served</span><div class="mono-val" id="t-size">&mdash;</div></div>
-        <div><span class="mono-sub">requests on load</span><div class="mono-val" id="t-req">&mdash;</div></div>
+        <div><span class="mono-sub">data transferred</span><div class="mono-val" id="t-size">&mdash;</div><span class="ro-sub" id="t-size-sub"></span></div>
+        <div><span class="mono-sub">resources loaded</span><div class="mono-val" id="t-req">&mdash;</div><span class="ro-sub">scripts, styles, fonts and images; not the HTML page itself</span></div>
         <div><span class="mono-sub">third-party requests</span><div class="mono-val" id="t-third">&mdash;</div></div>
-        <div><span class="mono-sub">frame rate</span><div class="mono-val" id="t-fps">&mdash;</div></div>
+        <div><span class="mono-sub">frame rate</span><div class="mono-val" id="t-fps">&mdash;</div><span class="ro-sub" id="t-fps-sub"></span></div>
         <div><span class="mono-sub">viewport</span><div class="mono-val" id="t-vp">&mdash;</div></div>
-        <div><span class="mono-sub">reduced motion</span><div class="mono-val" id="t-rm">&mdash;</div></div>
+        <div><span class="mono-sub">reduced motion</span><div class="mono-val" id="t-rm">&mdash;</div><span class="ro-sub" id="t-rm-sub"></span></div>
         <div><span class="mono-sub">scrolled</span><div class="mono-val" id="t-scroll">0%</div></div>
         <div><span class="mono-sub">background nodes</span><div class="mono-val" id="t-nodes">125</div></div>
         <div><span class="mono-sub">hero stage</span><div class="mono-val" id="t-state">idle (m=0)</div></div>
-        <div><span class="mono-sub">first paint</span><div class="mono-val" id="t-fp">&mdash;</div></div>
+        <div><span class="mono-sub">first contentful paint</span><div class="mono-val" id="t-fp">&mdash;</div></div>
       </div>
       <div class="actions" role="group" aria-label="Run a browser test">
-        <button class="btn sec-btn" type="button" id="t-btn-measure">Re-measure this page</button>
+        <button class="btn sec-btn" type="button" id="t-btn-measure">Refresh readings</button>
         <button class="btn sec-btn" type="button" id="t-btn-network">Count nodes &amp; connections</button>
         <button class="btn sec-btn" type="button" id="t-btn-third">Check third-party requests</button>
         <button class="btn sec-btn" type="button" id="t-btn-fonts">Check local fonts</button>
       </div>
       <p class="note" id="t-result" aria-live="polite">No test run yet. Each button measures this tab and writes its result here.</p>
-      <p class="note">Read from this browser&rsquo;s own timing and resource entries for this page: dom ready and load finished are navigation timing, first paint is paint timing, page weight is the transfer size reported for the document and its resources (encoded where the browser reports it, decoded otherwise), and the request counts are the resources this page actually loaded &mdash; every one of them from this address. These numbers describe this visit, on this device and connection; for checks that run outside your browser, use &ldquo;Verify&rdquo; below.</p>
+      <p class="note">Read from this browser&rsquo;s own timing and resource entries for this visit. Dom ready, load finished and first contentful paint belong to the original page load and stay the same until you reload. Data transferred adds up the transfer size the browser reports for the page and its files; a file served from cache reports none, so it is listed separately, and the encoded body is the compressed size of the responses, without headers. Resources loaded counts the scripts, styles, fonts and images this page requested, not the HTML page itself, and every one of them came from this address; requests blocked by the browser or an extension may not appear. Frame rate is the average over the last five seconds, shown next to the slowest single frame in the same window, so a stall is visible even when the average looks fine. These numbers describe this visit, on this device and connection; for checks that run outside your browser, use &ldquo;Verify&rdquo; below.</p>
+      <p class="note">The source of this page is public: <a href="https://github.com/liviu2075/zetix" target="_blank" rel="noopener noreferrer">github.com/liviu2075/zetix</a></p>
+      <noscript><p class="note">JavaScript is off, so the numbers above cannot be measured: they are read by this page&rsquo;s own script, in your browser.</p></noscript>
     </div>
   </section>
 
@@ -177,16 +179,16 @@
       <h2 id="verify-title">Now ask someone who isn&rsquo;t us.</h2>
       <p class="lead">Free, independent scanners test this page&rsquo;s live address. They don&rsquo;t know us and have no reason to be kind.</p>
       <div class="audit-list" id="audit-links">
-        <a class="audit-btn" data-tpl="https://securityheaders.com/?q={H}&followRedirects=on" target="_blank" rel="noopener noreferrer">
+        <a class="audit-btn" href="https://securityheaders.com/?q=https%3A%2F%2Fzetix.dev%2F&amp;followRedirects=on" target="_blank" rel="noopener noreferrer">
           <span>SecurityHeaders</span><span>&nearr;</span>
         </a>
-        <a class="audit-btn" data-tpl="https://www.ssllabs.com/ssltest/analyze.html?d={D}" target="_blank" rel="noopener noreferrer">
+        <a class="audit-btn" href="https://www.ssllabs.com/ssltest/analyze.html?d=zetix.dev" target="_blank" rel="noopener noreferrer">
           <span>SSL Labs</span><span>&nearr;</span>
         </a>
-        <a class="audit-btn" data-tpl="https://pagespeed.web.dev/analysis?url={H}" target="_blank" rel="noopener noreferrer">
+        <a class="audit-btn" href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fzetix.dev%2F" target="_blank" rel="noopener noreferrer">
           <span>PageSpeed Insights</span><span>&nearr;</span>
         </a>
-        <a class="audit-btn" data-tpl="https://developer.mozilla.org/en-US/observatory/analyze?host={D}" target="_blank" rel="noopener noreferrer">
+        <a class="audit-btn" href="https://developer.mozilla.org/en-US/observatory/analyze?host=zetix.dev" target="_blank" rel="noopener noreferrer">
           <span>MDN Observatory</span><span>&nearr;</span>
         </a>
       </div>
@@ -201,7 +203,7 @@
         <div class="brief-row">
           <div>
             <label for="b-scope">What needs to exist</label>
-            <input id="b-scope" type="text" placeholder="e.g. a website for my clinic, an app for my team" required>
+            <input id="b-scope" type="text" placeholder="e.g. a website for my clinic, an app for my team" required aria-describedby="b-status">
           </div>
           <div>
             <label for="b-notes">When, and anything we should know</label>
@@ -217,7 +219,12 @@
           <button class="btn sec-btn" type="button" id="b-copy">Copy the brief</button>
           <span class="status-msg" id="b-status" aria-live="polite"></span>
         </div>
-        <p class="note">This opens a draft in your mail app, addressed to <a href="mailto:hello@zetix.dev">hello@zetix.dev</a>. Nothing is stored or sent from this page.</p>
+        <div id="b-manual" hidden>
+          <label for="b-manual-text">Copy this text by hand</label>
+          <textarea id="b-manual-text" readonly rows="6"></textarea>
+        </div>
+        <p class="note">This opens a draft in your mail app, addressed to <!--email_off--><a href="mailto:hello@zetix.dev">hello@zetix.dev</a><!--/email_off-->. Nothing is stored or sent from this page: you send it from your mail app.</p>
+        <noscript><p class="note">JavaScript is off, so this form cannot open a draft. Write to <!--email_off--><a href="mailto:hello@zetix.dev">hello@zetix.dev</a><!--/email_off--> directly.</p></noscript>
       </form>
     </div>
   </section>
@@ -226,9 +233,10 @@
 <footer>
   <span>zetix &middot; websites and apps</span>
   <span>no cookies &middot; no trackers &middot; no backend</span>
-  <span><a href="mailto:hello@zetix.dev">hello@zetix.dev</a></span>
+  <span><!--email_off--><a href="mailto:hello@zetix.dev">hello@zetix.dev</a><!--/email_off--></span>
 </footer>
 
+<script src="js/brief.js"></script>
 <script src="js/main.js"></script>
 <script src="js/nav.js"></script>
 </body>
