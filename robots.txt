@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://zetix.dev/sitemap.xml
