@@ -1,9 +1,9 @@
 /* Fonturi locale: Space Grotesk (variabil, 300-500) și JetBrains Mono (variabil, 300-700), latin + latin-ext.
    Fișierele 300/400/500/700 din repo sunt identice byte-cu-byte; se declară câte un fișier per familie/subset. */
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:300 700;font-display:swap;src:url(../assets/fonts/jetbrains-mono-300-latin-ext.woff2?v=phase6) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:300 700;font-display:swap;src:url(../assets/fonts/jetbrains-mono-300-latin.woff2?v=phase6) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
-@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 500;font-display:swap;src:url(../assets/fonts/space-grotesk-300-latin-ext.woff2?v=phase6) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
-@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 500;font-display:swap;src:url(../assets/fonts/space-grotesk-300-latin.woff2?v=phase6) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:300 700;font-display:swap;src:url(../assets/fonts/jetbrains-mono-300-latin-ext.woff2?v=phase7) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:300 700;font-display:swap;src:url(../assets/fonts/jetbrains-mono-300-latin.woff2?v=phase7) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 500;font-display:swap;src:url(../assets/fonts/space-grotesk-300-latin-ext.woff2?v=phase7) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 500;font-display:swap;src:url(../assets/fonts/space-grotesk-300-latin.woff2?v=phase7) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 
 :root{
   --bg:#07090c;
@@ -450,7 +450,7 @@ main{background:transparent}
 
 
 
-/* v24: logo button after click, nav cube = the logo, portrait stage, mobile */
+/* v24: logo button after click, portrait stage, mobile */
 #bk{
   position:absolute;
   left:calc(env(safe-area-inset-left,0px) + 18px);
@@ -474,44 +474,6 @@ main{background:transparent}
 #st.pt{--type-display:clamp(24px,6.8vw,34px)}
 #st.pt #h2{left:0;right:0;top:12px;text-align:center}
 
-.nv{
-  position:fixed;
-  top:calc(env(safe-area-inset-top,0px) + 16px);
-  right:calc(env(safe-area-inset-right,0px) + 18px);
-  z-index:20;
-  display:flex;
-  flex-direction:column;
-  gap:2px;
-  padding:4px;
-  background:rgba(7,9,12,.82);
-  -webkit-backdrop-filter:blur(4px);
-  backdrop-filter:blur(4px);
-  border:1px solid var(--line);
-  border-radius:4px;
-  opacity:0;
-  visibility:hidden;
-  pointer-events:none;
-  transition:opacity .35s,visibility 0s .35s;
-}
-.nv.show{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s,visibility 0s 0s}
-.nv-c{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:44px;
-  height:44px;
-  border-radius:2px;
-  font:400 10px 'JetBrains Mono',monospace;
-  letter-spacing:.04em;
-  text-transform:uppercase;
-  color:var(--dim);
-  background:transparent;
-  transition:color .2s,background-color .2s;
-}
-.nv-c:hover,.nv-c:focus-visible{color:var(--tx);background:rgba(227,176,75,.08)}
-.nv-c[aria-current="location"]{color:var(--logo);background:rgba(227,176,75,.1);box-shadow:inset 2px 0 0 var(--logo)}
-/* Reserve a slim gutter so the compact fixed navigation never covers content. */
-main,footer{padding-right:64px}
 .motion-toggle{
   position:fixed;
   right:calc(env(safe-area-inset-right,0px) + 18px);
@@ -538,9 +500,6 @@ main,footer{padding-right:64px}
 button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
 @media (max-width:720px){
-  .nv{top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px)}
-  main{padding-right:52px}
-  footer{padding-right:72px}
   #bk{left:calc(env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 12px)}
   #bk svg{width:44px;height:44px}
   #scroll-cue{bottom:14px;padding:10px 14px}
@@ -556,11 +515,6 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   #hero{min-height:0}
   #st .v{top:610px}
   #scroll-cue{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto}
-  /* In the short hero, keep the fixed control at the top right. */
-  #motion-toggle{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;right:calc(env(safe-area-inset-right,0px) + 12px)}
-  /* Past the hero the compact nav lives top right; move the control to the
-     bottom corner instead of shifting it over page content or the nav links. */
-  .nv.show ~ #motion-toggle{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 12px)}
 }
 /* Keep the fixed motion control from covering footer content at the page end. */
 html[data-motion] footer{padding-bottom:96px}

@@ -211,6 +211,14 @@ Actualizare: domeniul canonic este exclusiv `https://zetix.dev` (fișierul `CNAM
 - Documentație corectată: Phase 6 e publicat live (`ae96166`, `?v=phase6`), Phase 7 e doar commit local; proiectul nu e declarat production-complete până la auditul final end-to-end și publicarea aprobată. `/PHASE-7-REPORT.md` adăugat în boundary-ul existent noindex/302; testul de securitate descoperă dinamic rapoartele (48 verificări).
 - Fără funcții speculative, secțiuni noi, schimbări de JS/CSS sau bump de token în Phase 7. Oportunitățile viitoare prioritizate (caz demonstrativ verificat, ofertă mentenanță/SLA aprobată, redirect www/apex + HSTS, imagine OG, testare dispozitive/reale, alternativă la gutter-ul mobil, CSP reporting, curățenie asset-uri) sunt în `PHASE-7-REPORT.md` și rămân neimplementate.
 
+## Post-audit: eliminarea completă a navigației flotante
+
+- La cerere explicită, navigația flotantă rămasă (`#nv`, rail-ul compact din Phase 6) a fost eliminată complet: markup `<nav>`, cele cinci linkuri, CSS-ul `.nv/.nv-c`, scriptul `js/nav.js` (scroll tracking, active state, click lock, `aria-current`), referencia din `index.html` și gutters-urile `main/footer` (64/52px, respectiv 72px) care existau doar pentru nav. Nu există nicio navigație de înlocuire, meniu flotant sau hamburger.
+- Cele cinci secțiuni și ID-urile lor (`#what`, `#steps`, `#proof`, `#verify`, `#brief`), heading-urile, conținutul, anchorul `#scroll-cue`, logo-ul Back `#bk` și asset-urile de brand rămân neschimbate. Fără gutters, pagina revine la lățimea naturală (390×664: 8901→8454px; 320×640: 10446→9492px).
+- În landscape scund, butonul de mișcare rămâne în poziția implicită jos-dreapta (regula specială top-right depindea de nav); testele de geometrie confirmă că nu acoperă controalele.
+- Tokenul de release urcă la `?v=phase7`; `tests/check-security.js` acceptă 5 asset-uri locale (fără `js/nav.js`) și derivă tokenul automat. Testele nav-specifice din `tests/measure-phase4-browser.py` au fost eliminate; rămân verificările de secțiuni, absență nav (`navCount=0`), accesibilitate, formulare, contrast, viewport și zoom.
+- Documentația (`PROJECT-STATUS.md`, `README.md`, `assets/PROVENANCE.md`) reflectă absența intenționată a navigației; producția rămâne la `415e607` până la publicarea acestui commit local.
+
 ## De făcut (propuneri rămase)
 
 - Indiciu discret că cubul se poate apăsa (pulsație sau „click” după câteva secunde).

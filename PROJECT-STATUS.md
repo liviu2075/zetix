@@ -1,15 +1,16 @@
 # ZETIX — Project Status (Authoritative Handoff)
 
-Last updated: Final end-to-end audit (Phases 1–7) completed locally — **ready for final
-publication**; production is still Phase 6 (`ae96166`) and is not claimed complete until the
-final commit is deployed.
+Last updated: Post-audit navigation removal completed locally — production is still `415e607`
+(Phase 7 + final audit); the navigation-removal commit is pending publication.
 
 ## Current project architecture
 
 - **Repository:** `https://github.com/liviu2075/zetix`, branch `main`.
-- **Site type:** single static page — `index.html`, `404.html`, `css/styles.css`, three plain
-  scripts (`js/main.js`, `js/brief.js`, `js/nav.js`), local assets/fonts. No build step, no
-  framework, no backend, no database, no runtime dependencies.
+- **Site type:** single static page — `index.html`, `404.html`, `css/styles.css`, two plain
+  scripts (`js/main.js`, `js/brief.js`), local assets/fonts. No build step, no framework, no
+  backend, no database, no runtime dependencies. **No floating/replacement navigation**; five
+  content sections (`#what`, `#steps`, `#proof`, `#verify`, `#brief`) and hero scroll-cue anchor
+  remain in normal page flow.
 - **Hosting (verified in prior phases):** Cloudflare Pages project `zetix` (`zetix.pages.dev`),
   custom domain `https://zetix.dev`, DNS on Cloudflare (`javier.ns.cloudflare.com`,
   `kinsley.ns.cloudflare.com`), Git deploy on `main`. `_headers` in repo root is applied by
@@ -20,13 +21,14 @@ final commit is deployed.
   'none'`; HSTS `max-age=31536000`; X-Frame-Options DENY; X-Content-Type-Options nosniff;
   Referrer-Policy strict-origin-when-cross-origin; Permissions-Policy restricted; COOP
   `same-origin`; CORP `same-origin`; `X-Permitted-Cross-Domain-Policies: none`.
-- **Navigation (Phase 6):** compact fixed vertical text rail `#nv` (54×238 CSS px, five 44×44 links:
-  What/Steps/Proof/Verify/Brief) replaces the oversized 136px logo cube; no SVG logo in nav, full
-  `aria-label`s, gold active indicator + `aria-current="location"`, focus ring, hero-hidden and
-  page-end Brief logic preserved. `main` right gutter 64px desktop / 52px mobile and `footer`
-  64px / 72px prevent overlap with content. `#bk` Back button and shared assets kept.
-- **Caching/release:** local stylesheet/script/icon/font URLs now carry `?v=phase6` (bumped from
-  `?v=phase5` in Phase 6); `_headers` asks for `Cache-Control: public, max-age=0, must-revalidate`
+- **Navigation (post-audit):** intentionally **none** — the Phase 6 compact rail `#nv` and its
+  links, CSS, `js/nav.js` scroll tracking/active state, and nav-only main/footer gutters were
+  removed completely. No hamburger/menu/replacement was added. Content sections/IDs/headings,
+  hero scroll cue, `#bk` Back logo and shared brand assets remain. The old fixed motion control
+  top-right rule for short landscape was removed too; it stays bottom-right and never covers
+  controls.
+- **Caching/release:** local stylesheet/script/icon/font URLs now carry `?v=phase7` (bumped from
+  `?v=phase6` when navigation assets changed); `_headers` asks for `Cache-Control: public, max-age=0, must-revalidate`
   on HTML/CSS/JS/assets/text metadata; 404 paths keep host `no-store`. Do not remove the version
   query without replacing the cache-invalidation strategy; bump token on asset changes;
   `tests/check-security.js` derives the token dynamically from `index.html` and verifies
@@ -137,6 +139,12 @@ final commit is deployed.
     external links checked (SecurityHeaders 403 anti-bot on curl).
   - No application code/design changes were needed; audit documentation only.
   - Detail: `FINAL-AUDIT-REPORT.md`.
+- **Post-audit navigation removal: COMPLETE locally, committed locally; NOT pushed/deployed.**
+  - Removed `#nv` markup/links/CSS, `js/nav.js` and script reference, nav-only content gutters and
+    obsolete nav tests; no replacement navigation. Five sections/IDs/anchors/headings, Back logo
+    and shared assets preserved. Token bumped to `?v=phase7`; tests counts now 79/95/51/50/105.
+  - Production remains `415e607` (`?v=phase6`, old compact nav) until this local commit is
+    published and verified.
 - **Earlier repository work (historical docs):** Phase 0 baseline, initial Proof/accessibility,
   motion/reduced-motion hardening, SEO/metadata, static-host security headers, Cloudflare Pages
   release checks, responsive layout/text copy corrections, Brief field removal, yellow tagline,
@@ -144,24 +152,23 @@ final commit is deployed.
 
 ## Current implementation state
 
-- Phase 1 (`407381b`), Phase 2 (`90d5c54`), Phase 3 (`bd0bb37`), Phase 4 (`f8a171a`) and Phase 5
-  (`395f8d8`) commits are on GitHub `main` and live at https://zetix.dev (Phase 5 live verified with
-  `?v=phase6`, compact 54×238 nav rail with five 44×44 links, 0 overlaps, 2 live font requests).
-  Phase 7 changes are committed locally only; they are **pending the final end-to-end audit and
-  approved production publication**.
-- Tests last run in this Phase 7 state:
+- Phase 1 (`407381b`), Phase 2 (`90d5c54`), Phase 3 (`bd0bb37`), Phase 4 (`f8a171a`), Phase 5
+  (`395f8d8`), Phase 6 (`ae96166`), Phase 7 (`1f6d437`) and final audit (`415e607`) are on GitHub
+  `main` and live at https://zetix.dev (`415e607` live verified with 404 palette/CSP hash,
+  report redirects, `?v=phase6` assets). The local navigation-removal commit (`?v=phase7`) is
+  **pending approved production publication**.
+- Tests last run after navigation removal:
   - `node tests/run-tests.js` — **79 passed**
   - `node tests/run-phase3-tests.js` — **95 passed**
   - `node tests/run-phase4-tests.js` — **51 passed**
-  - `node tests/check-security.js` — **50 passed** (after adding final-audit report boundary check)
-  - `tests/measure-phase4-browser.py` — **124 passed** (Playwright Chromium headless)
+  - `node tests/check-security.js` — **50 passed**
+  - `tests/measure-phase4-browser.py` — **105 passed** (Playwright Chromium headless; obsolete
+    navigation-specific checks removed)
   - topology fixture vs `tests/fixtures/topology-before.json` — **identical**
-  - final audit re-run (same working tree): all above results reproduced; responsive matrix
-    320×640..1440×900 + 568×320 passed; `git diff --check` clean.
-- Phase 6/7 responsive matrix at 320×640, 360×800, 390×664, 768×1024, 1024×768, 1440×900, 568×320:
-  no horizontal overflow, 0 nav/text overlaps, nav box 54×238 with five 44×44 targets, no console
-  errors. Mobile page height increases due reserved gutter (390×664: 8454→8901px). Phase 4
-  performance results remain as recorded in `PHASE-4-REPORT.md`.
+- Responsive matrix after nav removal (320×640, 360×800, 390×664, 768×1024, 1024×768, 1440×900,
+  568×320): no horizontal overflow, no console errors, `navCount=0`, no broken anchors, 2 WOFF2
+  requests. Content width recovered (390×664 page height 8454; 320×640 9492; 1440×900 5651).
+  Phase 4 performance results remain as recorded in `PHASE-4-REPORT.md`.
 - Local preview: `python3 -m http.server 8000` → `http://localhost:8000/` (also works by
   opening `index.html`; JS mode animates, no-JS fallback shows hero message).
 - `graphify-out/` remains untracked generated tooling output; do not add it to product commits
@@ -182,8 +189,9 @@ final commit is deployed.
   long technical explanation.
 - Hero essential text remains visible without JS/failed init; keep `prefers-reduced-motion`,
   Pause/Resume, keyboard/focus semantics.
-- Navigation keeps the existing five-column logo (same SVG/colors/labels), target sizes ≥24×24,
-  active-section mapping/scrollspy behavior, hover/focus labels and gold focus ring.
+- Do not reintroduce any floating/fixed/compact/vertical/replacement navigation, hamburger, or
+  nav-specific layout gutters; preserve the five sections/IDs/anchors, headings, hero scroll cue,
+  `#bk` Back logo and shared brand assets.
 - Simulated network values always labelled generated simulation, never real infrastructure.
   Privacy claims remain page-scoped, qualified, no absolute security/privacy guarantees.
 - Commercial story must stay coherent across What → Steps → Proof → Verify → Brief: visible result
@@ -194,25 +202,20 @@ final commit is deployed.
   the approved "We answer every brief..." promise and honest post-launch wording.
 - Do not change hosting provider, DNS, Cloudflare account settings or external infrastructure
   without explicit authorization; do not expose private config/credentials.
-- Do not publish/push/change remote without explicit human approval (Phase 2 remains local).
+- Do not publish/push/change remote without explicit human approval.
 
 ## Outstanding issues / known limitations
 
-- Final audit completed locally; Phase 7 + final-audit docs are still local only. Production
-  serves Phase 6 (`ae96166`, `?v=phase6`). **Ready for final publication**: push the final-audit
-  commit to `main` via the existing Cloudflare Pages workflow, then verify live 404 palette/CSP
-  hash `g91dDv…`, `PHASE-7-REPORT.md` 302/noindex, and the deployed commit hash. The project is
-  **not** claimed production-complete until that deploy verification finishes.
-- Reserving the nav gutter narrows mobile content (390px main content width −52px; page height
-  increases). This is intentional to prevent the fixed nav covering content; a collapsible or
-  in-flow nav could avoid the gutter in a future design pass.
+- Navigation removal is local only; production still serves `415e607` (`?v=phase6`, old compact
+  nav rail). **Pending publication and post-deploy verification** of the local commit (`?v=phase7`,
+  no `#nv`/`js/nav.js`, recovered widths). The project is not claimed production-complete until
+  that deploy verification finishes.
 - `assets/logo.svg` remains unreferenced by the page (kept as documented brand asset). `#bk` Back
-  logo remains functional in the hero; main nav no longer uses the large logo cube (Phase 6
-  approved change).
-- Future opportunities prioritized in `PHASE-7-REPORT.md`: final audit/deploy, verified case study,
-  approved maintenance/support terms, www→apex + HSTS preload decision, OG social image,
-  real-device/Firefox/screen-reader pass, mobile gutter alternative, CSP report endpoint (deferred),
-  asset cleanup/subsetting (low priority).
+  logo remains functional in the hero; floating navigation is intentionally absent.
+- Future opportunities prioritized in `PHASE-7-REPORT.md`: verified case study, approved
+  maintenance/support terms, www→apex + HSTS preload decision, OG social image, real-device/Firefox/
+  screen-reader pass, CSP report endpoint (deferred), asset cleanup/subsetting (low priority).
+  The mobile-nav-gutter alternative is obsolete because floating navigation was removed.
 - No verified client case study/testimonial/pricing/turnaround exists; these were deliberately not
   invented. "We answer every brief" and "If something breaks, we fix it" are promises without
   published response/fix times or a formal SLA; maintenance/updates are described "where
@@ -231,7 +234,7 @@ final commit is deployed.
 
 ## Next step
 
-**Final production publication.** Push the final-audit commit (includes Phase 7) to `main`,
-confirm the existing Cloudflare Pages deployment, and verify live 404/CSP/Phase-7 boundary and
-deployed commit hash. Do not start another development phase or deploy without human approval.
-Project is not production-complete until that post-deploy verification finishes.
+**Publish and verify the navigation-removal commit.** Push the local commit to `main` via the
+existing Cloudflare Pages workflow, then verify `?v=phase7`, absence of `#nv`/`js/nav.js`/nav
+gutters, recovered layout, and deployed commit hash on https://zetix.dev. Do not deploy without
+human approval; project is not production-complete until that post-deploy verification finishes.

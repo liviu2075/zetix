@@ -138,7 +138,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
 
     # ------------------------------------------------------------------ static
-    print("\n[1] Static markup, nav SVG cells and no-script state")
+    print("\n[1] Static markup, content sections and no-script state")
     pg = new_page(browser, 390, 664, reduce="reduce", js=False)
     raw = pg.content()
     r = pg.evaluate(
@@ -184,30 +184,10 @@ with sync_playwright() as p:
     pg.context.close()
 
     pg = new_page(browser, 390, 664, reduce="reduce")
-    nav = pg.evaluate(
-        """() => {
-          const n = document.getElementById('nv');
-          const box = n.getBoundingClientRect();
-          const links = [...n.querySelectorAll('a.nv-c')].map(a => {
-            const r = a.getBoundingClientRect();
-            return {href: a.getAttribute('href'), label: a.getAttribute('aria-label'), text: a.textContent.trim(), w: r.width, h: r.height};
-          });
-          return {svg: n.querySelectorAll('svg').length, boxW: box.width, boxH: box.height, links};
-        }"""
-    )
-    check("compact nav replaces the oversized logo cube with no SVG logo",
-          nav["svg"] == 0 and nav["boxW"] <= 64 and nav["boxH"] <= 260, nav)
-    check("compact nav has five text links with labels and >=24x24 targets",
-          len(nav["links"]) == 5 and
-          [x["text"] for x in nav["links"]] == ["What", "Steps", "Proof", "Verify", "Brief"] and
-          [x["label"] for x in nav["links"]] == ["What we do", "Five steps", "Proof", "Verify", "Brief"] and
-          all(x["w"] >= 24 and x["h"] >= 44 for x in nav["links"]), nav["links"])
-    mapping = pg.evaluate(
-        """() => ({sections: [...document.querySelectorAll('main > section[id]')].map(s => '#' + s.id),
-                    links: [...document.querySelectorAll('.nv-c')].map(a => a.getAttribute('href'))})"""
-    )
-    check("all five main sections map to the five nav links in page order",
-          mapping["sections"] == ["#what", "#steps", "#proof", "#verify", "#brief"] and mapping["links"] == mapping["sections"], mapping)
+    sections = pg.evaluate("() => [...document.querySelectorAll('main > section[id]')].map(s => '#' + s.id)")
+    check("all five content sections remain present with their IDs",
+          sections == ["#what", "#steps", "#proof", "#verify", "#brief"], sections)
+    check("no floating navigation present in the page", pg.evaluate("() => !document.getElementById('nv') && !document.querySelector('nav') && !document.querySelector('.nv-c')"))
     check("no page/console errors on load", not pg._errs, pg._errs)
     pg.context.close()
 
@@ -357,7 +337,6 @@ with sync_playwright() as p:
             )
         )
     check("initial tab order starts motion control, hero control, scroll cue", [x["id"] for x in seq[:3]] == ["motion-toggle", "hit", "scroll-cue"], [(x["id"], x["tag"]) for x in seq])
-    check("hidden nav links and Back are skipped in initial tab order", all(x["id"] not in ("bk",) and x["tag"] != "A" or x["id"] == "scroll-cue" for x in seq[:3]), [(x["id"], x["tag"]) for x in seq[:3]])
     check("motion control keyboard focus ring is visible gold", seq[0]["outline"].startswith("solid 2px") and seq[0]["outline"].endswith("rgb(227, 176, 75)"), seq[0])
     check("hero activation control keyboard focus ring is visible gold", seq[1]["outline"].startswith("solid 2px") and seq[1]["outline"].endswith("rgb(227, 176, 75)"), seq[1])
     check("scroll cue keyboard focus ring is visible gold", seq[2]["outline"].startswith("solid 2px") and seq[2]["outline"].endswith("rgb(227, 176, 75)"), seq[2])
@@ -398,82 +377,8 @@ with sync_playwright() as p:
     pg.keyboard.press("Tab")
     check("Tab moves to next form field", pg.evaluate("document.activeElement.id === 'b-notes'"))
 
-    pg.wait_for_timeout(1200)
-    nav = pg.evaluate(
-        """() => {
-          const n = document.getElementById('nv');
-          return {show: n.classList.contains('show'), vis: getComputedStyle(n).visibility,
-            links: [...document.querySelectorAll('.nv-c')].map(a => a.getAttribute('aria-label'))};
-        }"""
-    )
-    check("compact nav appears after hero with five labelled links", nav["show"] and nav["vis"] == "visible" and nav["links"] == ["What we do", "Five steps", "Proof", "Verify", "Brief"], nav)
-    pg.evaluate("document.querySelector('.nv-c[href=\"#proof\"]').focus()")
-    pg.wait_for_timeout(100)
-    r = pg.evaluate(
-        """() => {
-          const a = document.activeElement, cs = getComputedStyle(a);
-          return {href: a.getAttribute('href'), label: a.getAttribute('aria-label'), text: a.textContent.trim(),
-            outline: cs.outlineStyle + ' ' + cs.outlineWidth + ' ' + cs.outlineColor};
-        }"""
-    )
-    check("nav link keyboard focus keeps visible label and focus ring",
-          r["href"] == "#proof" and r["label"] == "Proof" and r["text"] == "Proof" and
-          r["outline"].startswith("solid 2px") and r["outline"].endswith("rgb(227, 176, 75)"), r)
-    pg.keyboard.press("Enter")
-    pg.wait_for_timeout(700)
-    r = pg.evaluate("() => { const c = document.querySelector('.nv-c[aria-current=\"location\"]'); return {hash: location.hash, cur: c && c.getAttribute('href')}; }")
-    check("Enter on nav link navigates and sets aria-current", r["hash"] == "#proof" and r["cur"] == "#proof", r)
     check("no console/page errors in keyboard flow", not pg._errs, pg._errs)
     pg.context.close()
-
-    for w, h in [(1440, 900), (390, 664)]:
-        pg = new_page(browser, w, h, reduce="reduce")
-        pg.evaluate("window.scrollTo(0, document.getElementById('what').getBoundingClientRect().top + window.scrollY)")
-        pg.wait_for_timeout(120)
-        dests = ["#what", "#steps", "#proof", "#verify", "#brief"]
-        seen = []
-        for href in dests:
-            pg.click(f'.nv-c[href="{href}"]')
-            pg.wait_for_timeout(120)
-            seen.append(pg.evaluate(
-                """() => { const c = document.querySelector('.nv-c[aria-current="location"]'); return {hash: location.hash, cur: c && c.getAttribute('href'), shown: document.getElementById('nv').classList.contains('show')}; }"""
-            ))
-        check(f"nav reaches all five main sections in order at {w}x{h}",
-              all(seen[i]["hash"] == dests[i] and seen[i]["cur"] == dests[i] and seen[i]["shown"] for i in range(5)), seen)
-        pg.context.close()
-
-    for w, h in [(1440, 900), (390, 664)]:
-        pg = new_page(browser, w, h, reduce="reduce")
-        pg.evaluate("document.getElementById('verify').scrollIntoView()")
-        pg.wait_for_timeout(150)
-        r = pg.evaluate(
-            """() => { const c = document.querySelector('.nv-c[aria-current="location"]'); return {cur: c && c.getAttribute('href')}; }"""
-        )
-        check(f"verify section is active when reached at {w}x{h}", r["cur"] == "#verify", r)
-        pg.context.close()
-
-    for w, h in [(1440, 900), (1440, 1300), (390, 664)]:
-        pg = new_page(browser, w, h, reduce="reduce")
-        pg.evaluate("window.scrollTo(0, document.getElementById('what').getBoundingClientRect().top + window.scrollY)")
-        pg.wait_for_timeout(120)
-        pg.click('.nv-c[href="#verify"]')
-        pg.wait_for_timeout(120)
-        r = pg.evaluate(
-            """() => { const c = document.querySelector('.nv-c[aria-current="location"]'); return {hash: location.hash, cur: c && c.getAttribute('href')}; }"""
-        )
-        check(f"clicking Verify highlights Verify at {w}x{h}", r["hash"] == "#verify" and r["cur"] == "#verify", r)
-        pg.context.close()
-
-    for w, h in [(1440, 900), (1440, 1300), (390, 664)]:
-        pg = new_page(browser, w, h, reduce="reduce")
-        pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
-        pg.wait_for_timeout(150)
-        r = pg.evaluate(
-            """() => { const c = document.querySelector('.nv-c[aria-current="location"]'); return {cur: c && c.getAttribute('href'), detail: Boolean(document.getElementById('brief'))}; }"""
-        )
-        check(f"page end on tall/narrow viewport activates Brief below Verify at {w}x{h}",
-              r["cur"] == "#brief" and r["detail"], r)
-        pg.context.close()
 
     # ----------------------------------------------------- accessibility tree
     print("\n[4] Accessibility tree and live regions")
@@ -492,7 +397,7 @@ with sync_playwright() as p:
     check("AX: motion control is button named Pause motion", any(n["role"] == "button" and n["name"] == "Pause motion" for n in nodes))
     check("AX: hero activation control is button named Open zetix", any(n["role"] == "button" and n["name"] == "Open zetix" for n in nodes))
     check("AX: Back button absent until live", not any(n["role"] == "button" and n["name"] == "Back to the start" for n in nodes))
-    check("AX: hidden nav not exposed during hero", not any(n["role"] == "navigation" and n["name"] == "The five pages" for n in nodes))
+    check("AX: no floating navigation landmark exposed", not any(n["role"] == "navigation" for n in nodes))
     headings = [n for n in nodes if n["role"] == "heading"]
     check("AX: exactly one h1 heading", sum(1 for n in headings if n["props"].get("level") == 1) == 1, [(n["name"], n["props"].get("level")) for n in headings[:8]])
     fields = [n for n in nodes if n["role"] == "textbox"]
@@ -506,10 +411,6 @@ with sync_playwright() as p:
     check("AX: after hero click, Open zetix gone and Back exposed", not any(n["role"] == "button" and n["name"] == "Open zetix" for n in nodes) and any(n["role"] == "button" and n["name"] == "Back to the start" for n in nodes))
     names = [n["name"] for n in nodes]
     check("AX: live step labels exposed (Listen/Design/Build/Prove/Send)", all(any(step in nm for nm in names) for step in ["Listen", "Design", "Build", "Prove", "Send"]), [nm for nm in names if any(s in nm for s in ["Listen", "Design", "Build", "Prove", "Send"])][:10])
-    pg.evaluate("document.getElementById('what').scrollIntoView()")
-    pg.wait_for_timeout(650)
-    nodes = ax_nodes(pg)
-    check("AX: nav exposed after scroll with five named links", any(n["role"] == "navigation" and n["name"] == "The five pages" for n in nodes) and all(any(n["role"] == "link" and n["name"] == nm for n in nodes) for nm in ["What we do", "Five steps", "Proof", "Verify", "Brief"]))
     pg.click("#motion-toggle")
     pg.wait_for_timeout(90)
     nodes = ax_nodes(pg)
@@ -661,14 +562,13 @@ with sync_playwright() as p:
     pg.context.close()
 
     # ------------------------------------------- viewport geometry and collisions
-    print("\n[7] Viewport matrix: layout, controls, nav targets and collisions")
+    print("\n[7] Viewport matrix: layout, controls and collisions")
     cases = [
         (320, 568), (360, 640), (390, 664), (430, 740),
         (768, 1024), (1024, 768), (1440, 900),
         (568, 320), (640, 360), (844, 390), (720, 450), (1024, 500), (512, 384),
     ]
     geometry_issues = []
-    min_col_widths = []
     text_overlap_cases = []
     control_overlap_cases = []
     for w, h in cases:
@@ -688,12 +588,11 @@ with sync_playwright() as p:
                   const mR = rect(motion);
                   const controls = [motion, ...document.querySelectorAll('a, button, input, textarea')].filter(el => {
                     if (el === motion) return false;
-                    if (el.closest('#nv') && getComputedStyle(el).visibility !== 'visible') return false;
                     if (!isVis(el)) return false;
                     return true;
                   });
                   const motionHits = controls.filter(el => inter(mR, rect(el))).map(el => (el.id || el.className || el.tagName) + ':' + (el.getAttribute('href') || el.textContent.trim().slice(0, 24)));
-                  const navHits = controls.filter(el => (el.closest('#nv') || ['bk', 'scroll-cue', 'hit'].indexOf(el.id) >= 0) && inter(mR, rect(el))).map(el => (el.id || el.className || el.tagName));
+                  const heroControlHits = controls.filter(el => ['bk', 'scroll-cue', 'hit'].indexOf(el.id) >= 0 && inter(mR, rect(el))).map(el => (el.id || el.className || el.tagName));
                   const overflowEls = [...document.querySelectorAll('h1, h2, h3, p, label, input, textarea, .btn, .audit-btn, .mono-val, .v, .v *')].filter(el => {
                     const cs = getComputedStyle(el);
                     if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.01) return false;
@@ -704,21 +603,9 @@ with sync_playwright() as p:
                   const cue = document.getElementById('scroll-cue');
                   const cueR = rect(cue);
                   const cueCollision = isVis(cue) && inter(mR, cueR);
-                  const nav = document.getElementById('nv');
-                  const navShow = nav.classList.contains('show');
-                  const cols = [...document.querySelectorAll('.nv-c')].map(c => rect(c));
-                  const navR = rect(nav);
-                  const navTextEls = [...document.querySelectorAll('main h2, main h3, main p, main label, main input, main textarea, main .btn, main .audit-btn, footer span, footer a')].filter(el => {
-                    if (el.closest('#nv') || !isVis(el)) return false;
-                    const cs = getComputedStyle(el), r = el.getBoundingClientRect();
-                    return cs.display !== 'none' && cs.visibility === 'visible' && parseFloat(cs.opacity) > 0.05 && r.width > 0 && r.height > 0;
-                  });
-                  const navTextHits = isVis(nav) ? navTextEls.filter(el => inter(navR, el.getBoundingClientRect())).map(el => (el.id || el.className || el.tagName) + ':' + el.textContent.trim().slice(0, 24)).slice(0, 4) : [];
                   return {vw, vh, sw: document.documentElement.scrollWidth,
                     motion: {vis: isVis(motion), w: mR.w, h: mR.h, l: mR.l, t: mR.t, r: mR.r, b: mR.b},
-                    cue: {vis: isVis(cue), w: cueR.w, h: cueR.h}, cueCollision, motionHits, navHits, overflowEls,
-                    navShow, navTextHits, colHeights: cols.map(c => c.h), colWidths: cols.map(c => c.w),
-                    navBox: rect(nav)};
+                    cue: {vis: isVis(cue), w: cueR.w, h: cueR.h}, cueCollision, motionHits, heroControlHits, overflowEls};
                 }"""
             )
 
@@ -731,17 +618,8 @@ with sync_playwright() as p:
             geometry_issues.append((w, h, "motion target", p0["motion"]))
         if not p0["cue"]["vis"] or p0["cueCollision"]:
             geometry_issues.append((w, h, "scroll cue/motion collision", (p0["cue"], p0["cueCollision"])))
-        if p0["navBox"]["w"] > 64:
-            geometry_issues.append((w, h, "compact nav wider than 64px", p0["navBox"]))
-        if min(p0["colHeights"]) < 44:
-            geometry_issues.append((w, h, "nav link target height", p0["colHeights"]))
-        if min(p0["colWidths"]) < 24:
-            geometry_issues.append((w, h, "nav link target width < 24px", p0["colWidths"]))
-        if p0["navShow"]:
-            geometry_issues.append((w, h, "nav visible while hero covers probe", p0["navShow"]))
         if p0["motionHits"]:
             geometry_issues.append((w, h, "motion overlaps control at idle", p0["motionHits"]))
-        min_col_widths.append((w, h, round(min(p0["colWidths"]), 1)))
 
         # live scene under reduced motion (uses the actual button)
         pg.click("#hit")
@@ -776,16 +654,12 @@ with sync_playwright() as p:
             p2 = geo_probe()
             if p2["sw"] > w + 0.5 or p2["overflowEls"]:
                 geometry_issues.append((w, h, "overflow at " + sec, (p2["sw"], p2["overflowEls"])))
-            if p2["navHits"]:
-                geometry_issues.append((w, h, "motion overlaps nav control at " + sec, p2["navHits"]))
+            if p2["heroControlHits"]:
+                geometry_issues.append((w, h, "motion overlaps hero control at " + sec, p2["heroControlHits"]))
             if p2["motionHits"]:
                 control_overlap_cases.append((w, h, sec, p2["motionHits"][:2]))
             if p2["cue"]["vis"] and p2["cueCollision"]:
                 geometry_issues.append((w, h, "scroll cue collision at " + sec, p2["cue"]))
-            if p2["navTextHits"]:
-                geometry_issues.append((w, h, "compact nav overlaps content at " + sec, p2["navTextHits"]))
-            if sec == "what" and not p2["navShow"]:
-                geometry_issues.append((w, h, "compact nav hidden after hero", p2["navShow"]))
             # record, but do not fail on, fixed control over non-interactive text
             overlap = pg.evaluate(
                 """() => {
@@ -807,8 +681,6 @@ with sync_playwright() as p:
             geometry_issues.append((w, h, "motion overlaps control at page end", p3["motionHits"]))
         if p3["overflowEls"]:
             geometry_issues.append((w, h, "overflow at page end", p3["overflowEls"]))
-        if p3["navTextHits"]:
-            geometry_issues.append((w, h, "compact nav overlaps content at page end", p3["navTextHits"]))
         # Keyboard focus traversal: every focused control stays visible, ringed and
         # not covered by the fixed motion control.
         pg.reload(wait_until="load")
@@ -838,13 +710,12 @@ with sync_playwright() as p:
                 focus_bad.append(d)
         if tabs < 15 or focus_bad:
             geometry_issues.append((w, h, "focus traversal", (tabs, focus_bad[:4])))
-        check(f"viewport {w}x{h}: no scroll/overflow, valid targets, focus clear and no motion/nav collisions", not any(x[0] == w and x[1] == h for x in geometry_issues), [x for x in geometry_issues if x[0] == w and x[1] == h][:4])
+        check(f"viewport {w}x{h}: no scroll/overflow, valid targets, focus clear and no motion/hero-control collisions", not any(x[0] == w and x[1] == h for x in geometry_issues), [x for x in geometry_issues if x[0] == w and x[1] == h][:4])
         pg.context.close()
 
     check("viewport matrix summary has no geometry issues", not geometry_issues, geometry_issues[:8])
-    print("  info   narrowest nav column widths (CSS px): " + ", ".join(f"{w}x{h}:{v}" for w, h, v in min_col_widths))
     print("  info   fixed motion control transiently overlaps non-interactive text at " + str(len(text_overlap_cases)) + " mid-scroll checkpoints")
-    print("  info   fixed motion control transiently overlaps scrolling interactive content at " + str(len(control_overlap_cases)) + " mid-scroll checkpoints; focused controls are kept clear and nav/hero controls never collide")
+    print("  info   fixed motion control transiently overlaps scrolling interactive content at " + str(len(control_overlap_cases)) + " mid-scroll checkpoints; focused controls are kept clear and hero controls never collide")
 
     # ------------------------------------------------- 200% zoom layout equivalence
     print("\n[8] 200% zoom layout equivalence (halved CSS viewport at DPR 2)")
@@ -882,10 +753,6 @@ with sync_playwright() as p:
             }"""
         )
         check(f"200% zoom {w*2}x{h*2}: live labels and controls stay inside viewport", r["sw"] <= w + 0.5 and not r["bad"], r)
-        pg.evaluate("document.getElementById('what').scrollIntoView()")
-        pg.wait_for_timeout(550)
-        r = pg.evaluate("() => ({nav: document.getElementById('nv').classList.contains('show'), sw: document.documentElement.scrollWidth, cols: [...document.querySelectorAll('.nv-c')].map(c => c.getBoundingClientRect().height)})")
-        check(f"200% zoom {w*2}x{h*2}: nav visible and usable after hero", r["nav"] and r["sw"] <= w + 0.5 and all(x >= 44 for x in r["cols"]), r)
         pg.context.close()
 
     browser.close()

@@ -89,7 +89,7 @@ const tokenMatch = index.match(/href="css\/styles\.css\?v=([A-Za-z0-9._-]+)"/);
 const releaseToken = tokenMatch && tokenMatch[1];
 const tokenRe = releaseToken ? new RegExp("[?&]v=" + releaseToken.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?:&|$)") : null;
 check("release version token declared on stylesheet", !!releaseToken, String(releaseToken));
-check("HTML local assets found", assetRefs.length >= 6 && assetUrls.length === assetRefs.length, JSON.stringify(assetUrls));
+check("HTML local assets found", assetRefs.length >= 5 && assetUrls.length === assetRefs.length, JSON.stringify(assetUrls));
 check("all HTML local assets share release token ?v=" + releaseToken, assetUrls.length > 0 && assetUrls.every((u) => tokenRe && tokenRe.test(u)), JSON.stringify(assetUrls));
 check("all CSS font URLs share release token ?v=" + releaseToken, fontUrls.length === 4 && fontUrls.every((u) => tokenRe && tokenRe.test(u)), JSON.stringify(fontUrls));
 check("404 favicon URL shares release token ?v=" + releaseToken, !!releaseToken && read("404.html").includes("favicon.svg?v=" + releaseToken));
@@ -105,7 +105,7 @@ for (const src of devPaths) {
 for (const p of devPaths) {
   check("_headers adds noindex for " + p, mergedHeadersFor(headers, p)["x-robots-tag"] === "noindex");
 }
-const runtimeApis = ["js/main.js", "js/brief.js", "js/nav.js"].map((p) => read(p)).join("\n");
+const runtimeApis = ["js/main.js", "js/brief.js"].map((p) => read(p)).join("\n");
 const resourceTags = [...index.matchAll(/<(script|link)\b([^>]*)>/gi)]
   .filter((m) => m[1].toLowerCase() === "script" || /\brel="(?:stylesheet|icon|apple-touch-icon|preload)"/i.test(m[2]))
   .map((m) => m[2]);

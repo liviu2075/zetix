@@ -27,7 +27,7 @@ familie/subset cu `font-weight` interval (300 500 / 300 700). Licențele OFL ră
 
 ## Cod
 
-- `index.html`, `404.html`, `css/styles.css`, `js/main.js`, `js/brief.js`, `js/nav.js` — cod propriu
+- `index.html`, `404.html`, `css/styles.css`, `js/main.js`, `js/brief.js` — cod propriu
   al proiectului, fără dependențe externe la runtime. Scripturile de testare din `tests/` folosesc
   Node.js și, pentru testele de browser, Playwright instalat local în mediul de dezvoltare (nu este
   încărcat de site).
