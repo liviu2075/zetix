@@ -1,9 +1,9 @@
 /* Fonturi locale: Space Grotesk (variabil, 300-500) și JetBrains Mono (variabil, 300-700), latin + latin-ext.
    Fișierele 300/400/500/700 din repo sunt identice byte-cu-byte; se declară câte un fișier per familie/subset. */
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:300 700;font-display:swap;src:url(../assets/fonts/jetbrains-mono-300-latin-ext.woff2?v=phase7) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:300 700;font-display:swap;src:url(../assets/fonts/jetbrains-mono-300-latin.woff2?v=phase7) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
-@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 500;font-display:swap;src:url(../assets/fonts/space-grotesk-300-latin-ext.woff2?v=phase7) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
-@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 500;font-display:swap;src:url(../assets/fonts/space-grotesk-300-latin.woff2?v=phase7) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:300 700;font-display:swap;src:url(../assets/fonts/jetbrains-mono-300-latin-ext.woff2?v=vault) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:300 700;font-display:swap;src:url(../assets/fonts/jetbrains-mono-300-latin.woff2?v=vault) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 500;font-display:swap;src:url(../assets/fonts/space-grotesk-300-latin-ext.woff2?v=vault) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 500;font-display:swap;src:url(../assets/fonts/space-grotesk-300-latin.woff2?v=vault) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 
 :root{
   --bg:#07090c;
@@ -39,6 +39,9 @@ body{
 a{color:inherit;text-decoration:none}
 button{font-family:inherit}
 :focus-visible{outline:2px solid var(--logo);outline-offset:4px}
+/* Keep keyboard-focused controls comfortably inside the viewport when the
+   browser scrolls them into view; the visual layout is unchanged. */
+html{scroll-padding-bottom:120px}
 
 /* GLOBAL BACKGROUND CONSTELLATION */
 #cb{
@@ -474,26 +477,38 @@ main{background:transparent}
 #st.pt{--type-display:clamp(24px,6.8vw,34px)}
 #st.pt #h2{left:0;right:0;top:12px;text-align:center}
 
+.footer-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.footer-vault{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:0 14px;
+  background:transparent;
+  border:1px solid #45121C;
+  border-radius:3px;
+  color:var(--dim);
+  font:700 12px 'JetBrains Mono',monospace;
+  letter-spacing:.08em;text-transform:uppercase;
+  text-decoration:none!important;
+  transition:border-color .2s,color .2s;
+}
+.footer-vault:hover,.footer-vault:focus-visible{border-color:#7A2433;color:var(--dim)}
+.footer-vault.footer-vault-home{border-color:var(--logo);color:var(--tx)}
+.footer-vault.footer-vault-home:hover,
+.footer-vault.footer-vault-home:focus-visible{border-color:var(--logo);color:var(--tx)}
+.footer-email{display:inline-flex;align-items:center}
 .motion-toggle{
-  position:fixed;
-  right:calc(env(safe-area-inset-right,0px) + 18px);
-  bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
-  z-index:30;
   display:inline-flex;
   align-items:center;
   justify-content:center;
   min-height:44px;
-  padding:10px 12px;
+  padding:8px 11px;
   border:1px solid var(--line);
   border-radius:3px;
-  background:rgba(7,9,12,.86);
-  -webkit-backdrop-filter:blur(4px);
-  backdrop-filter:blur(4px);
-  color:var(--mu);
-  font:400 var(--type-mono) 'JetBrains Mono',monospace;
-  letter-spacing:.06em;
+  background:transparent;
+  color:var(--dim);
+  font:400 12px 'JetBrains Mono',monospace;
+  letter-spacing:.04em;
   cursor:pointer;
-  transition:border-color .25s,color .25s;
+  transition:border-color .2s,color .2s;
 }
 .motion-toggle[hidden]{display:none}
 .motion-toggle:hover{border-color:var(--logo);color:var(--tx)}
@@ -503,28 +518,17 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   #bk{left:calc(env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 12px)}
   #bk svg{width:44px;height:44px}
   #scroll-cue{bottom:14px;padding:10px 14px}
-  #motion-toggle{right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);padding:10px 11px;font-size:12.5px}
   input,textarea,select{font-size:16px}
   .btn{min-height:46px}
 }
 @media (max-width:460px){
   #scroll-cue{left:calc(env(safe-area-inset-left,0px) + 8px);transform:none;padding:10px 10px}
-  #motion-toggle{right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
 }
 @media (max-height:560px) and (orientation:landscape){
   #hero{min-height:0}
   #st .v{top:610px}
   #scroll-cue{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto}
 }
-/* Keep the fixed motion control from covering footer content at the page end. */
-html[data-motion] footer{padding-bottom:96px}
-@media (max-width:720px){
-  html[data-motion] footer{padding-bottom:76px}
-}
-
-/* Keep keyboard-focused controls clear of the fixed motion control. The
-   visual layout is unchanged; only focus scrolling leaves room above it. */
-html{scroll-padding-bottom:120px}
 
 /* Effective motion state: system preference by default, or the visitor's
    Pause motion control. The attribute lets an explicit Resume override a

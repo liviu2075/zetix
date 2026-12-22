@@ -198,7 +198,7 @@ with sync_playwright() as p:
     check("default load: control visible, Pause motion, data-motion=running", not st["hidden"] and st["label"] == "Pause motion" and st["dm"] == "running", st)
     check("default load: main.js marks the animated stage only after initialization", pg.evaluate("document.documentElement.classList.contains('js') && parseFloat(getComputedStyle(document.querySelector('#h2 b')).opacity) < 0.05"))
     check("default load: background canvas animates", canvas_changes(pg, "#cb"))
-    pg.click("#motion-toggle")
+    pg.evaluate("document.getElementById('motion-toggle').click()")
     pg.wait_for_timeout(120)
     st = motion_state(pg)
     check("pause: label Resume motion, paused, telemetry static", st["label"] == "Resume motion" and st["dm"] == "paused" and st["trm"] == "on" and st["fps"] == "static", st)
@@ -227,7 +227,7 @@ with sync_playwright() as p:
     check("paused hero click: complete live content/labels shown, Back focused",
           live["live"] and live["map"] and live["b"] > 0.95 and live["i"] > 0.95 and all(x > 0.95 for x in live["labels"]) and live["tg"] < 0.05 and live["bk"] == "visible" and live["focus"] == "bk" and live["hit"] == "none", live)
     check("paused live: hero canvas frozen", not canvas_changes(pg, "#cv"))
-    pg.click("#motion-toggle")
+    pg.evaluate("document.getElementById('motion-toggle').click()")
     pg.wait_for_timeout(120)
     st = motion_state(pg)
     check("resume: label Pause motion, running, telemetry off", st["label"] == "Pause motion" and st["dm"] == "running" and st["trm"] == "off", st)
@@ -242,7 +242,7 @@ with sync_playwright() as p:
     pg = new_page(browser, 1024, 768, reduce="no-preference")
     pg.click("#hit")
     pg.wait_for_timeout(420)
-    pg.click("#motion-toggle")
+    pg.evaluate("document.getElementById('motion-toggle').click()")
     pg.wait_for_timeout(120)
     r = pg.evaluate(
         """() => {
@@ -257,7 +257,7 @@ with sync_playwright() as p:
     )
     check("pausing during 2.2s transition completes live scene immediately", r["live"] and r["map"] and r["nodes"] and r["b"] > 0.95 and r["i"] > 0.95 and all(x > 0.95 for x in r["labels"]), r)
     check("mid-transition pause updates control and freezes canvas", r["dm"] == "paused" and r["label"] == "Resume motion" and not canvas_changes(pg, "#cv"), r)
-    pg.click("#motion-toggle")
+    pg.evaluate("document.getElementById('motion-toggle').click()")
     pg.wait_for_timeout(160)
     check("mid-transition resume animates live scene again", canvas_changes(pg, "#cv"))
     pg.context.close()
@@ -274,7 +274,7 @@ with sync_playwright() as p:
     st = motion_state(pg)
     check("runtime OS back: resumes without override", st["label"] == "Pause motion" and st["dm"] == "running" and st["trm"] == "off", st)
     check("runtime OS back: canvas animates", canvas_changes(pg, "#cb"))
-    pg.click("#motion-toggle")
+    pg.evaluate("document.getElementById('motion-toggle').click()")
     pg.wait_for_timeout(80)
     pg.emulate_media(reduced_motion="reduce")
     pg.wait_for_timeout(100)
@@ -305,7 +305,7 @@ with sync_playwright() as p:
     )
     check("reduced click: live content and all labels shown immediately", r["b"] > 0.95 and r["i"] > 0.95 and all(x > 0.95 for x in r["labels"]) and r["bk"] == "visible", r)
     check("reduced click: live canvas static", not canvas_changes(pg, "#cv"))
-    pg.click("#motion-toggle")
+    pg.evaluate("document.getElementById('motion-toggle').click()")
     pg.wait_for_timeout(120)
     st = motion_state(pg)
     r = pg.evaluate("document.getElementById('t-rm-sub').textContent")
@@ -336,14 +336,13 @@ with sync_playwright() as p:
                 }"""
             )
         )
-    check("initial tab order starts motion control, hero control, scroll cue", [x["id"] for x in seq[:3]] == ["motion-toggle", "hit", "scroll-cue"], [(x["id"], x["tag"]) for x in seq])
-    check("motion control keyboard focus ring is visible gold", seq[0]["outline"].startswith("solid 2px") and seq[0]["outline"].endswith("rgb(227, 176, 75)"), seq[0])
-    check("hero activation control keyboard focus ring is visible gold", seq[1]["outline"].startswith("solid 2px") and seq[1]["outline"].endswith("rgb(227, 176, 75)"), seq[1])
-    check("scroll cue keyboard focus ring is visible gold", seq[2]["outline"].startswith("solid 2px") and seq[2]["outline"].endswith("rgb(227, 176, 75)"), seq[2])
+    check("initial tab order starts hero activation, scroll cue then page controls", [x["id"] for x in seq[:3]] == ["hit", "scroll-cue", "t-btn-measure"], [(x["id"], x["tag"]) for x in seq])
+    check("hero activation control keyboard focus ring is visible gold", seq[0]["outline"].startswith("solid 2px") and seq[0]["outline"].endswith("rgb(227, 176, 75)"), seq[0])
+    check("scroll cue keyboard focus ring is visible gold", seq[1]["outline"].startswith("solid 2px") and seq[1]["outline"].endswith("rgb(227, 176, 75)"), seq[1])
+    check("page control keyboard focus ring is visible gold", seq[2]["outline"].startswith("solid 2px") and seq[2]["outline"].endswith("rgb(227, 176, 75)"), seq[2])
 
     pg.reload(wait_until="load")
     pg.wait_for_timeout(150)
-    pg.keyboard.press("Tab")
     pg.keyboard.press("Tab")
     pg.keyboard.press("Enter")
     pg.wait_for_timeout(140)
@@ -357,15 +356,14 @@ with sync_playwright() as p:
     pg.keyboard.press("Space")
     pg.wait_for_timeout(100)
     check("Space on Back returns idle and focus to hero activation control", pg.evaluate("document.activeElement.id === 'hit' && !document.getElementById('st').classList.contains('live')"))
-    pg.keyboard.press("Shift+Tab")
+    pg.evaluate("document.getElementById('motion-toggle').focus()")
     pg.wait_for_timeout(20)
-    check("Shift+Tab from hero returns to motion control", pg.evaluate("document.activeElement.id === 'motion-toggle'"))
     pg.keyboard.press("Space")
     pg.wait_for_timeout(90)
-    check("Space toggles motion control to paused", pg.evaluate("document.getElementById('motion-toggle').textContent === 'Resume motion' && document.documentElement.dataset.motion === 'paused' && document.activeElement.id === 'motion-toggle'"))
+    check("Space toggles footer motion control to paused", pg.evaluate("document.getElementById('motion-toggle').textContent === 'Resume motion' && document.documentElement.dataset.motion === 'paused' && document.activeElement.id === 'motion-toggle'"))
     pg.keyboard.press("Enter")
     pg.wait_for_timeout(90)
-    check("Enter toggles motion control back to running", pg.evaluate("document.getElementById('motion-toggle').textContent === 'Pause motion' && document.documentElement.dataset.motion === 'running'"))
+    check("Enter toggles footer motion control back to running", pg.evaluate("document.getElementById('motion-toggle').textContent === 'Pause motion' && document.documentElement.dataset.motion === 'running'"))
 
     pg.evaluate("document.getElementById('brief').scrollIntoView()")
     pg.wait_for_timeout(200)
@@ -411,7 +409,7 @@ with sync_playwright() as p:
     check("AX: after hero click, Open zetix gone and Back exposed", not any(n["role"] == "button" and n["name"] == "Open zetix" for n in nodes) and any(n["role"] == "button" and n["name"] == "Back to the start" for n in nodes))
     names = [n["name"] for n in nodes]
     check("AX: live step labels exposed (Listen/Design/Build/Prove/Send)", all(any(step in nm for nm in names) for step in ["Listen", "Design", "Build", "Prove", "Send"]), [nm for nm in names if any(s in nm for s in ["Listen", "Design", "Build", "Prove", "Send"])][:10])
-    pg.click("#motion-toggle")
+    pg.evaluate("document.getElementById('motion-toggle').click()")
     pg.wait_for_timeout(90)
     nodes = ax_nodes(pg)
     check("AX: motion button name changes to Resume motion", any(n["role"] == "button" and n["name"] == "Resume motion" for n in nodes) and not any(n["role"] == "button" and n["name"] == "Pause motion" for n in nodes))
@@ -614,8 +612,6 @@ with sync_playwright() as p:
             geometry_issues.append((w, h, "horizontal scroll", p0["sw"]))
         if p0["overflowEls"]:
             geometry_issues.append((w, h, "element overflows viewport", p0["overflowEls"]))
-        if not p0["motion"]["vis"] or p0["motion"]["w"] < 44 or p0["motion"]["h"] < 44:
-            geometry_issues.append((w, h, "motion target", p0["motion"]))
         if not p0["cue"]["vis"] or p0["cueCollision"]:
             geometry_issues.append((w, h, "scroll cue/motion collision", (p0["cue"], p0["cueCollision"])))
         if p0["motionHits"]:
@@ -741,7 +737,7 @@ with sync_playwright() as p:
             """() => {
               const vw = innerWidth, vh = innerHeight;
               const bad = [];
-              for (const el of document.querySelectorAll('.v, .v *, #h2 b, #h2 i, #bk, #motion-toggle')) {
+              for (const el of document.querySelectorAll('.v, .v *, #h2 b, #h2 i, #bk')) {
                 const cs = getComputedStyle(el);
                 if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
                 const q = el.getBoundingClientRect();

@@ -1,0 +1,232 @@
+/* VAULT page — uses the shared ZETIX tokens, fonts and spacing from styles.css. */
+
+body.vault{
+  background-color:var(--bg);
+  background-image:
+    linear-gradient(rgba(143,179,217,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(143,179,217,.04) 1px,transparent 1px);
+  background-size:100% 160px,32px 32px;
+  color:var(--mu);
+  font-family:'Space Grotesk',system-ui,-apple-system,sans-serif;
+  font-size:var(--type-body);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+
+/* Fixed background layer: a constant-size virtual network, cropped by the viewport. */
+.vault .vault-net{
+  position:absolute;
+  top:0;
+  left:0;
+  display:block;
+  width:100vw;
+  height:0;
+  z-index:0;
+  pointer-events:none;
+}
+
+.vault main{
+  position:relative;
+  z-index:1;
+  max-width:1240px;
+  margin:0 auto;
+  padding:0 24px 88px;
+  border-top:0;
+  background:transparent;
+}
+
+.vault .hero{padding:64px 0 48px;background:transparent}
+.vault h1{
+  margin:0 0 16px;
+  font-weight:300;
+  font-size:var(--type-display);
+  line-height:1.15;
+  color:var(--tx);
+}
+.vault .hero .lead{
+  margin:0 0 16px;
+  font-size:var(--type-sub);
+  font-weight:300;
+  line-height:1.3;
+  color:var(--tx);
+}
+.vault .hero p:not(.back):not(.lead){margin:0 0 16px;font-size:var(--type-body);line-height:1.65;color:var(--mu)}
+.vault .hero .lead + .lead{border-left:1px solid var(--logo);padding-left:18px;margin-top:24px}
+
+.vault .map{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  border-block:1px solid var(--line);
+  background:var(--panel);
+}
+.vault .map a{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:20px 14px;
+  color:var(--mu);
+  font-size:14px;
+  line-height:1.4;
+  transition:box-shadow .2s,color .2s,background-color .2s;
+}
+.vault .map a:hover{box-shadow:inset 0 2px var(--logo);color:var(--tx);background:rgba(17,23,31,.55)}
+.vault .map b{color:var(--logo);font:400 var(--type-mono) 'JetBrains Mono',monospace;letter-spacing:.04em}
+.vault .map a:focus-visible{outline:2px solid var(--logo);outline-offset:-2px}
+
+.vault .bits{display:grid;gap:3px;width:12px}
+.vault .bits i{width:12px;height:12px;border:1px solid var(--logo-dim);border-radius:2px}
+.vault .bits i.on{background:var(--logo);border-color:var(--logo)}
+
+.vault .after{padding:28px 0 0}
+.vault .x,.vault .ch{padding:88px 0 0;scroll-margin-top:0}
+/* The homepage uses .ch for a two-column step grid; VAULT chapters are a
+   single editorial column, so opt out of that shared class's layout. */
+.vault .ch{display:block;border-top:0}
+
+.vault .x h2,.vault .ch h2{
+  margin:0 0 16px;
+  font-size:var(--type-display);
+  font-weight:300;
+  line-height:1.15;
+  color:var(--tx);
+}
+.vault .x h3,.vault .ch>header h3{
+  margin:24px 0 8px;
+  font-size:20px;
+  font-weight:500;
+  line-height:1.3;
+  color:var(--tx);
+}
+.vault .x p,.vault .x li,.vault .ch>header p,.vault .panel p,.vault .panel li{
+  font-size:var(--type-body);
+  line-height:1.65;
+  color:var(--mu);
+}
+.vault .x p,.vault .ch>header p,.vault .panel p{margin:0 0 16px}
+.vault .x ul,.vault .panel ul{margin:0 0 16px;padding-left:22px}
+.vault .x li,.vault .panel li{margin:0 0 4px}
+.vault .x a,.vault .panel a{color:var(--logo);text-decoration:underline;text-underline-offset:3px}
+.vault .x a:hover,.vault .panel a:hover{color:var(--tx)}
+
+.vault .ch>header{
+  position:relative;
+  padding:32px 0;
+  overflow:hidden;
+}
+.vault .ch svg{
+  position:absolute;
+  right:0;
+  top:32px;
+  width:220px;
+  height:220px;
+  fill:none;
+  stroke:rgba(143,179,217,.32);
+  stroke-width:1;
+  pointer-events:none;
+}
+.vault .ch header>*:not(svg){position:relative;max-width:min(72ch,72%)}
+.vault .code{
+  color:var(--logo);
+  font:400 var(--type-mono) 'JetBrains Mono',monospace;
+  letter-spacing:.08em;
+  margin:0 0 12px;
+}
+.vault .code span{letter-spacing:0;margin-left:16px;color:var(--dim)}
+.vault .ch>header .lead{
+  margin:0 0 18px;
+  font-size:var(--type-sub);
+  font-weight:300;
+  line-height:1.3;
+  color:var(--tx);
+}
+
+.vault article{border-top:1px solid var(--line)}
+.vault article h3{margin:0}
+.vault article button{
+  all:unset;
+  box-sizing:border-box;
+  display:block;
+  width:100%;
+  position:relative;
+  padding:22px 56px 22px 0;
+  cursor:pointer;
+}
+.vault article button:focus-visible{outline:2px solid var(--logo);outline-offset:2px}
+.vault article button span{display:block}
+.vault article .t{font-size:20px;font-weight:500;line-height:1.3;color:var(--tx);transition:color .2s}
+.vault article .idea{font-size:var(--type-body);color:var(--mu);font-weight:400;margin-top:4px}
+.vault article button:hover .t{color:var(--logo)}
+.vault article button:after{
+  content:"+";
+  position:absolute;
+  right:8px;
+  top:20px;
+  color:var(--logo);
+  font:300 28px/1 'Space Grotesk',system-ui,sans-serif;
+}
+.vault article button[aria-expanded="true"]:after{content:"−"}
+.vault .panel{padding:4px 0 36px 24px;border-left:1px solid var(--logo)}
+.vault .panel h4{margin:22px 0 6px;font-size:var(--type-body);font-weight:500;color:var(--tx);line-height:1.4}
+
+.vault .leave{
+  border:0;
+  padding:0;
+  margin-top:40px;
+  color:var(--tx);
+  background:transparent;
+}
+.vault .leave h3{margin:0 0 12px;font-size:20px;font-weight:500;color:var(--logo)}
+.vault .leave p{margin:0 0 10px;color:var(--tx)}
+
+.vault .tw{overflow-x:auto;max-width:100%;margin:16px 0 20px;padding-bottom:4px}
+.vault .tw:focus-visible{outline:2px solid var(--logo);outline-offset:2px}
+.vault table{border-collapse:collapse;min-width:620px;width:100%;font-size:15px;line-height:1.5}
+.vault caption{caption-side:top;text-align:left;color:var(--tx);font-weight:500;padding:12px;border-bottom:1px solid var(--line)}
+.vault th,.vault td{border-bottom:1px solid var(--line);padding:12px;text-align:left;vertical-align:top}
+.vault th{color:var(--tx);font-weight:500}
+.vault td{color:var(--mu)}
+
+.vault .rail{
+  position:fixed;
+  z-index:1;
+  left:20px;
+  top:45%;
+  transform:translateY(-50%);
+  display:none;
+  color:var(--logo);
+  text-align:center;
+  pointer-events:none;
+  font:400 11px 'JetBrains Mono',monospace;
+  letter-spacing:.08em;
+}
+.vault .rail b{display:block;color:var(--logo)}
+.vault .rail .bits{margin:8px auto}
+@media (min-width:1320px){
+  .vault .rail.show{display:block}
+}
+
+@media (max-width:1024px){
+  .vault .map{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:700px){
+  .vault main{padding:0 20px 72px}
+  .vault .hero{padding:40px 0 36px}
+  .vault .map{grid-template-columns:1fr}
+  .vault .map a{flex-direction:row;align-items:center;gap:12px}
+  .vault .map a span:last-child{flex:1}
+  .vault .map b{width:110px}
+  .vault .x,.vault .ch{padding-top:56px}
+  .vault .ch>header{padding:24px 0}
+  .vault .ch svg{width:120px;height:120px;top:24px;opacity:.5}
+  .vault .ch header>*:not(svg){max-width:100%}
+  .vault .ch h2{padding-right:100px}
+  .vault .panel{padding-left:16px}
+  .vault article .t{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .vault{scroll-behavior:auto}
+}
+@media print{
+  .vault .panel[hidden]{display:block!important}
+  .vault .rail{display:none!important}
+}
