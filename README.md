@@ -27,6 +27,7 @@ PHASE-2-REPORT.md   raportul pentru Phase 2 (securitate și deployment hardening
 PHASE-3-REPORT.md   raportul pentru Phase 3 (poveste comercială și mesaje)
 PHASE-4-REPORT.md   raportul pentru Phase 4 (performanță și optimizare)
 PHASE-5-REPORT.md   raportul pentru Phase 5 (arhitectură și mentenabilitate)
+PHASE-6-REPORT.md   raportul pentru Phase 6 (design responsive și accesibilitate)
 tests/              testele Node (fără dependențe) și testele Playwright
 ```
 
@@ -73,11 +74,11 @@ apoi `http://localhost:8000`. Nu există build step; fișierele din rădăcină 
 - Cache: `_headers` cere `Cache-Control: public, max-age=0, must-revalidate` pentru `/`,
   `index.html`, `css/*`, `js/*`, `assets/*` și fișierele text metadata; 404 păstrează `no-store` de la
   host. Toate URL-urile locale de CSS/JS/iconițe/fonturi din HTML și CSS poartă tokenul de release
-  `?v=phase5` (urcat de la `?v=phase4` în Phase 5), ca o versiune nouă de HTML să nu rămână cu
+  `?v=phase6` (urcat de la `?v=phase5` în Phase 6), ca o versiune nouă de HTML să nu rămână cu
   asset-uri vechi din cache (inclusiv când CDN-ul aplică un TTL mai lung). La următoarea schimbare
   de asset-uri, bump-uiește tokenul; `tests/check-security.js` extrage tokenul din HTML și verifică
-  consistența în HTML/CSS/404. Producția live curentă e Phase 4 (`?v=phase4`) până la publicarea
-  Phase 5; vezi `PHASE-5-REPORT.md`.
+  consistența în HTML/CSS/404. Producția live curentă e Phase 5 (`?v=phase5`) până la publicarea
+  Phase 6; vezi `PHASE-6-REPORT.md`.
 
 ### Ce rămâne de verificat manual în Cloudflare
 
@@ -92,7 +93,7 @@ email. `README`-ul nu poate dovedi singur aceste setări.
 node tests/run-tests.js            # 79 teste
 node tests/run-phase3-tests.js     # 95 teste
 node tests/run-phase4-tests.js     # 51 teste
-node tests/check-security.js       # 44 verificări de configurare securitate/cache/public boundary
+node tests/check-security.js       # 46 verificări de configurare securitate/cache/public boundary
 python3 tests/measure-phase4-browser.py   # 124 verificări Chromium headless (necesită Playwright)
 ```
 

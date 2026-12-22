@@ -198,6 +198,13 @@ Actualizare: domeniul canonic este exclusiv `https://zetix.dev` (fișierul `CNAM
 - Logo decorativ dreapta: nu există un element decorativ separat; identificarea pozitivă este logo-ul principal de navigare `#nv` (fixed dreapta-sus, 148×148 mobil / 150×150 desktop), care se suprapune tranzitoriu peste titluri/paragrafe la scroll. NU se modifică în Phase 5; se recomandă o corecție vizuală separată (safe-area/offset sau stare compactă), fără a elimina logo-ul de navigare.
 - Phase 5 rămâne commit local până la publicarea aprobată; producția curentă e Phase 4 live (`f8a171a`, `?v=phase4`).
 
+## Phase 6: design responsive și accesibilitate
+
+- Navigația fixă mare (`#nv`, cubul-logo 136px / 148×148 mobil, 150×150 desktop) a fost înlocuită cu un rail vertical compact de text: 54×238 px, cinci linkuri `What/Steps/Proof/Verify/Brief` de 44×44px, cu `aria-label` complete, indicator activ auriu + `aria-current="location"`, focus ring auriu păstrat, ascuns în hero și cu logica de scrollspy/page-end Brief/lock păstrată. SVG-ul mare, `.nv-box/.nv-in`, celulele și `#nv-l` au fost eliminate; `#bk` (Back) și `assets/logo.svg` rămân neatinse.
+- `main` are gutter dreapta 64px desktop / 52px mobil, `footer` 64px / 72px, ca rail-ul fix să nu acopere titluri, paragrafe, câmpuri sau controale; verificat la 320×640, 360×800, 390×664, 768×1024, 1024×768, 1440×900 și 568×320 (0 suprapuneri, fără overflow). Compromis: pe mobil conținutul e mai îngust (390px: înălțime pagină 8454→8901px); o navigație colapsabilă ar putea elimina gutter-ul într-o fază viitoare.
+- Token release urcat la `?v=phase6`; `tests/check-security.js` îl derivă automat. Testele browser verifică acum nav compact (fără SVG, lățime ≤64px, 5 linkuri text cu etichete și ținte ≥24×24) și lipsa suprapunerii cu conținutul. `/PHASE-6-REPORT.md` adăugat în boundary-ul existent noindex/302.
+- Phase 6 rămâne commit local până la publicare aprobată; producția curentă e Phase 5 live (`395f8d8`, `?v=phase5`).
+
 ## De făcut (propuneri rămase)
 
 - Indiciu discret că cubul se poate apăsa (pulsație sau „click” după câteva secunde).

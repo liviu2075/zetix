@@ -1,6 +1,6 @@
 # ZETIX — Project Status (Authoritative Handoff)
 
-Last updated: Phase 5 completion (Architecture & Maintainability).
+Last updated: Phase 6 completion (Responsive Design & Accessibility Refinement).
 
 ## Current project architecture
 
@@ -18,8 +18,13 @@ Last updated: Phase 5 completion (Architecture & Maintainability).
   'none'`; HSTS `max-age=31536000`; X-Frame-Options DENY; X-Content-Type-Options nosniff;
   Referrer-Policy strict-origin-when-cross-origin; Permissions-Policy restricted; COOP
   `same-origin`; CORP `same-origin`; `X-Permitted-Cross-Domain-Policies: none`.
-- **Caching/release:** local stylesheet/script/icon/font URLs now carry `?v=phase5` (bumped from
-  `?v=phase4` in Phase 5); `_headers` asks for `Cache-Control: public, max-age=0, must-revalidate`
+- **Navigation (Phase 6):** compact fixed vertical text rail `#nv` (54×238 CSS px, five 44×44 links:
+  What/Steps/Proof/Verify/Brief) replaces the oversized 136px logo cube; no SVG logo in nav, full
+  `aria-label`s, gold active indicator + `aria-current="location"`, focus ring, hero-hidden and
+  page-end Brief logic preserved. `main` right gutter 64px desktop / 52px mobile and `footer`
+  64px / 72px prevent overlap with content. `#bk` Back button and shared assets kept.
+- **Caching/release:** local stylesheet/script/icon/font URLs now carry `?v=phase6` (bumped from
+  `?v=phase5` in Phase 6); `_headers` asks for `Cache-Control: public, max-age=0, must-revalidate`
   on HTML/CSS/JS/assets/text metadata; 404 paths keep host `no-store`. Do not remove the version
   query without replacing the cache-invalidation strategy; bump token on asset changes;
   `tests/check-security.js` derives the token dynamically from `index.html` and verifies
@@ -32,8 +37,9 @@ Last updated: Phase 5 completion (Architecture & Maintainability).
   selectors and `--stub`/`.lead + .lead` were removed.
 - **Public boundary:** `_redirects` sends `/tests/*`, `/docs/*`, `/README.md`,
   `/PHASE-1-REPORT.md`, `/PHASE-2-REPORT.md`, `/PHASE-3-REPORT.md`, `/PHASE-4-REPORT.md`,
-  `/PHASE-5-REPORT.md`, `/PROJECT-STATUS.md` with 302 to `/`; `_headers` adds `X-Robots-Tag:
-  noindex` for those paths; security test discovers `PHASE-*-REPORT.md` dynamically. `llms.txt`, `robots.txt`,
+  `/PHASE-5-REPORT.md`, `/PHASE-6-REPORT.md`, `/PROJECT-STATUS.md` with 302 to `/`; `_headers`
+  adds `X-Robots-Tag: noindex` for those paths; security test discovers `PHASE-*-REPORT.md`
+  dynamically. `llms.txt`, `robots.txt`,
   `sitemap.xml`, `BingSiteAuth.xml`, OFL licenses and `assets/PROVENANCE.md` stay intentionally
   public.
 - **Runtime privacy posture:** no third-party requests, no page-set cookies, no trackers, no
@@ -102,6 +108,15 @@ Last updated: Phase 5 completion (Architecture & Maintainability).
     overlaps section headings/leads while scrolling. Recommended separate targeted visual fix
     (safe area/offset/compact state); main nav not modified in Phase 5.
   - Detail: `PHASE-5-REPORT.md`.
+- **Phase 6 — Responsive Design & Accessibility Refinement: COMPLETE in repository, committed
+  locally; NOT pushed/deployed automatically.**
+  - Removed oversized fixed logo cube from `#nv`; replaced with compact vertical text rail
+    (54×238, five 44×44 labelled links, active gold indicator, focus ring, hero-hidden/scrollspy
+    preserved). Reserved main/footer right gutters so the rail never covers headings, paragraphs,
+    form fields or controls; removed obsolete cube CSS/SVG and simplified `js/nav.js`.
+  - Updated browser tests for compact nav + overlap checks; bumped token to `?v=phase6`; added
+    `/PHASE-6-REPORT.md` to existing noindex/302 boundary.
+  - Detail: `PHASE-6-REPORT.md`.
 - **Earlier repository work (historical docs):** Phase 0 baseline, initial Proof/accessibility,
   motion/reduced-motion hardening, SEO/metadata, static-host security headers, Cloudflare Pages
   release checks, responsive layout/text copy corrections, Brief field removal, yellow tagline,
@@ -109,20 +124,21 @@ Last updated: Phase 5 completion (Architecture & Maintainability).
 
 ## Current implementation state
 
-- Phase 1 (`407381b`), Phase 2 (`90d5c54`), Phase 3 (`bd0bb37`) and Phase 4 (`f8a171a`) commits
-  are on GitHub `main` and live at https://zetix.dev (Phase 4 live verified with `?v=phase4`, 4
-  font-face rules, 2 live font requests). Phase 5 changes are saved and committed locally only;
-  they are **pending the approved deployment workflow**.
-- Tests last run in this Phase 5 state:
+- Phase 1 (`407381b`), Phase 2 (`90d5c54`), Phase 3 (`bd0bb37`), Phase 4 (`f8a171a`) and Phase 5
+  (`395f8d8`) commits are on GitHub `main` and live at https://zetix.dev (Phase 5 live verified with
+  `?v=phase5`, 4 font-face rules, 2 live font requests, duplicate fonts removed). Phase 6 changes
+  are saved and committed locally only; they are **pending the approved deployment workflow**.
+- Tests last run in this Phase 6 state:
   - `node tests/run-tests.js` — **79 passed**
   - `node tests/run-phase3-tests.js` — **95 passed**
   - `node tests/run-phase4-tests.js` — **51 passed**
-  - `node tests/check-security.js` — **44 passed**
+  - `node tests/check-security.js` — **46 passed**
   - `tests/measure-phase4-browser.py` — **124 passed** (Playwright Chromium headless)
   - topology fixture vs `tests/fixtures/topology-before.json` — **identical**
-- Phase 4 before/after performance remains as recorded in `PHASE-4-REPORT.md` (resources 9→6,
-  local transfer −40.9%, fonts 5→2 loaded). Phase 5 removes only unused repo font duplicates and
-  dead CSS; runtime result unchanged except `?v=phase5`.
+- Phase 6 responsive matrix at 320×640, 360×800, 390×664, 768×1024, 1024×768, 1440×900, 568×320:
+  no horizontal overflow, 0 nav/text overlaps, nav box 54×238 with five 44×44 targets, no console
+  errors. Mobile page height increases due reserved gutter (390×664: 8454→8901px). Phase 4
+  performance results remain as recorded in `PHASE-4-REPORT.md`.
 - Local preview: `python3 -m http.server 8000` → `http://localhost:8000/` (also works by
   opening `index.html`; JS mode animates, no-JS fallback shows hero message).
 - `graphify-out/` remains untracked generated tooling output; do not add it to product commits
@@ -159,15 +175,15 @@ Last updated: Phase 5 completion (Architecture & Maintainability).
 
 ## Outstanding issues / known limitations
 
-- Phase 5 token/CSS/font-cleanup changes are not yet deployed; production still serves Phase 4
-  (`f8a171a`, `?v=phase4`) until the approved deployment workflow is run. Post-deploy verify
-  `?v=phase5` and 4 font-face rules.
-- Decorative logo: no separate decorative element exists. Positive identification is the fixed main
-  navigation logo `#nv` (top-right, 148×148 mobile / 150×150 desktop), which transiently overlaps
-  section headings/leads while scrolling; a separate targeted visual correction (safe-area
-  offset/padding or compact state) is recommended and was not implemented in Phase 5 because the
-  main navigation logo must not be removed/modified here. `assets/logo.svg` remains unreferenced by
-  the page (kept as brand asset).
+- Phase 6 compact-nav/gutter/token changes are not yet deployed; production still serves Phase 5
+  (`395f8d8`, `?v=phase5`) until the approved deployment workflow is run. Post-deploy verify
+  `?v=phase6`, compact nav, and no overlap on production.
+- Reserving the nav gutter narrows mobile content (390px main content width −52px; page height
+  increases). This is intentional to prevent the fixed nav covering content; a collapsible or
+  in-flow nav could avoid the gutter in a future design pass.
+- `assets/logo.svg` remains unreferenced by the page (kept as documented brand asset). `#bk` Back
+  logo remains functional in the hero; main nav no longer uses the large logo cube (Phase 6
+  approved change).
 - No verified client case study/testimonial/pricing/turnaround exists; these were deliberately not
   invented. "We answer every brief" and "If something breaks, we fix it" are promises without
   published response/fix times or a formal SLA; maintenance/updates are described "where

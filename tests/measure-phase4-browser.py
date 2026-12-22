@@ -186,24 +186,27 @@ with sync_playwright() as p:
     pg = new_page(browser, 390, 664, reduce="reduce")
     nav = pg.evaluate(
         """() => {
-          const nav = document.getElementById('nv');
-          const o = [...nav.querySelectorAll('svg rect.o')];
-          const f = [...nav.querySelectorAll('svg rect.f')];
-          const cells = o.map(r => ({w: r.getAttribute('width'), h: r.getAttribute('height')}));
-          return {
-            oCount: o.length, cells,
-            fCount: f.length,
-            fCells: f.map(r => ({w: r.getAttribute('width'), h: r.getAttribute('height')}))
-          };
+          const n = document.getElementById('nv');
+          const box = n.getBoundingClientRect();
+          const links = [...n.querySelectorAll('a.nv-c')].map(a => {
+            const r = a.getBoundingClientRect();
+            return {href: a.getAttribute('href'), label: a.getAttribute('aria-label'), text: a.textContent.trim(), w: r.width, h: r.height};
+          });
+          return {svg: n.querySelectorAll('svg').length, boxW: box.width, boxH: box.height, links};
         }"""
     )
-    check("nav SVG: 14 outline cells all 22x22", nav["oCount"] == 14 and all(c == {"w": "22", "h": "22"} for c in nav["cells"]), nav["cells"][:2])
-    check("nav SVG: 11 filled cells remain 23x23", nav["fCount"] == 11 and all(c == {"w": "23", "h": "23"} for c in nav["fCells"]))
+    check("compact nav replaces the oversized logo cube with no SVG logo",
+          nav["svg"] == 0 and nav["boxW"] <= 64 and nav["boxH"] <= 260, nav)
+    check("compact nav has five text links with labels and >=24x24 targets",
+          len(nav["links"]) == 5 and
+          [x["text"] for x in nav["links"]] == ["What", "Steps", "Proof", "Verify", "Brief"] and
+          [x["label"] for x in nav["links"]] == ["What we do", "Five steps", "Proof", "Verify", "Brief"] and
+          all(x["w"] >= 24 and x["h"] >= 44 for x in nav["links"]), nav["links"])
     mapping = pg.evaluate(
         """() => ({sections: [...document.querySelectorAll('main > section[id]')].map(s => '#' + s.id),
                     links: [...document.querySelectorAll('.nv-c')].map(a => a.getAttribute('href'))})"""
     )
-    check("all five main sections map to the five nav columns in page order",
+    check("all five main sections map to the five nav links in page order",
           mapping["sections"] == ["#what", "#steps", "#proof", "#verify", "#brief"] and mapping["links"] == mapping["sections"], mapping)
     check("no page/console errors on load", not pg._errs, pg._errs)
     pg.context.close()
@@ -403,22 +406,23 @@ with sync_playwright() as p:
             links: [...document.querySelectorAll('.nv-c')].map(a => a.getAttribute('aria-label'))};
         }"""
     )
-    check("nav cube appears after hero with five labelled links", nav["show"] and nav["vis"] == "visible" and nav["links"] == ["What we do", "Five steps", "Proof", "Verify", "Brief"], nav)
+    check("compact nav appears after hero with five labelled links", nav["show"] and nav["vis"] == "visible" and nav["links"] == ["What we do", "Five steps", "Proof", "Verify", "Brief"], nav)
     pg.evaluate("document.querySelector('.nv-c[href=\"#proof\"]').focus()")
     pg.wait_for_timeout(100)
     r = pg.evaluate(
         """() => {
           const a = document.activeElement, cs = getComputedStyle(a);
-          return {href: a.getAttribute('href'), label: document.getElementById('nv-l').textContent,
-            op: getComputedStyle(document.getElementById('nv-l')).opacity,
+          return {href: a.getAttribute('href'), label: a.getAttribute('aria-label'), text: a.textContent.trim(),
             outline: cs.outlineStyle + ' ' + cs.outlineWidth + ' ' + cs.outlineColor};
         }"""
     )
-    check("nav column keyboard focus reveals label and focus ring", r["href"] == "#proof" and r["label"] == "Proof" and r["op"] == "1" and r["outline"].startswith("solid 2px"), r)
+    check("nav link keyboard focus keeps visible label and focus ring",
+          r["href"] == "#proof" and r["label"] == "Proof" and r["text"] == "Proof" and
+          r["outline"].startswith("solid 2px") and r["outline"].endswith("rgb(227, 176, 75)"), r)
     pg.keyboard.press("Enter")
     pg.wait_for_timeout(700)
     r = pg.evaluate("() => { const c = document.querySelector('.nv-c[aria-current=\"location\"]'); return {hash: location.hash, cur: c && c.getAttribute('href')}; }")
-    check("Enter on nav column navigates and sets aria-current", r["hash"] == "#proof" and r["cur"] == "#proof", r)
+    check("Enter on nav link navigates and sets aria-current", r["hash"] == "#proof" and r["cur"] == "#proof", r)
     check("no console/page errors in keyboard flow", not pg._errs, pg._errs)
     pg.context.close()
 
@@ -703,14 +707,18 @@ with sync_playwright() as p:
                   const nav = document.getElementById('nv');
                   const navShow = nav.classList.contains('show');
                   const cols = [...document.querySelectorAll('.nv-c')].map(c => rect(c));
-                  const oRects = [...document.querySelectorAll('#nv svg rect.o')].map(r => { const b = r.getBoundingClientRect(); return [b.width, b.height]; });
-                  const square = oRects.length === 14 && oRects.every(([a, b]) => Math.abs(a - b) < 0.2) &&
-                    Math.max(...oRects.map(x => x[0])) - Math.min(...oRects.map(x => x[0])) < 0.2;
+                  const navR = rect(nav);
+                  const navTextEls = [...document.querySelectorAll('main h2, main h3, main p, main label, main input, main textarea, main .btn, main .audit-btn, footer span, footer a')].filter(el => {
+                    if (el.closest('#nv') || !isVis(el)) return false;
+                    const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+                    return cs.display !== 'none' && cs.visibility === 'visible' && parseFloat(cs.opacity) > 0.05 && r.width > 0 && r.height > 0;
+                  });
+                  const navTextHits = isVis(nav) ? navTextEls.filter(el => inter(navR, el.getBoundingClientRect())).map(el => (el.id || el.className || el.tagName) + ':' + el.textContent.trim().slice(0, 24)).slice(0, 4) : [];
                   return {vw, vh, sw: document.documentElement.scrollWidth,
                     motion: {vis: isVis(motion), w: mR.w, h: mR.h, l: mR.l, t: mR.t, r: mR.r, b: mR.b},
                     cue: {vis: isVis(cue), w: cueR.w, h: cueR.h}, cueCollision, motionHits, navHits, overflowEls,
-                    navShow, colHeights: cols.map(c => c.h), colWidths: cols.map(c => c.w),
-                    square, navBox: rect(nav)};
+                    navShow, navTextHits, colHeights: cols.map(c => c.h), colWidths: cols.map(c => c.w),
+                    navBox: rect(nav)};
                 }"""
             )
 
@@ -723,12 +731,12 @@ with sync_playwright() as p:
             geometry_issues.append((w, h, "motion target", p0["motion"]))
         if not p0["cue"]["vis"] or p0["cueCollision"]:
             geometry_issues.append((w, h, "scroll cue/motion collision", (p0["cue"], p0["cueCollision"])))
-        if not p0["square"]:
-            geometry_issues.append((w, h, "nav svg cells not equal squares", p0["square"]))
+        if p0["navBox"]["w"] > 64:
+            geometry_issues.append((w, h, "compact nav wider than 64px", p0["navBox"]))
         if min(p0["colHeights"]) < 44:
-            geometry_issues.append((w, h, "nav column target height", p0["colHeights"]))
+            geometry_issues.append((w, h, "nav link target height", p0["colHeights"]))
         if min(p0["colWidths"]) < 24:
-            geometry_issues.append((w, h, "nav column target width < 24px", p0["colWidths"]))
+            geometry_issues.append((w, h, "nav link target width < 24px", p0["colWidths"]))
         if p0["navShow"]:
             geometry_issues.append((w, h, "nav visible while hero covers probe", p0["navShow"]))
         if p0["motionHits"]:
@@ -774,8 +782,10 @@ with sync_playwright() as p:
                 control_overlap_cases.append((w, h, sec, p2["motionHits"][:2]))
             if p2["cue"]["vis"] and p2["cueCollision"]:
                 geometry_issues.append((w, h, "scroll cue collision at " + sec, p2["cue"]))
+            if p2["navTextHits"]:
+                geometry_issues.append((w, h, "compact nav overlaps content at " + sec, p2["navTextHits"]))
             if sec == "what" and not p2["navShow"]:
-                geometry_issues.append((w, h, "nav cube hidden after hero", p2["navShow"]))
+                geometry_issues.append((w, h, "compact nav hidden after hero", p2["navShow"]))
             # record, but do not fail on, fixed control over non-interactive text
             overlap = pg.evaluate(
                 """() => {
@@ -797,6 +807,8 @@ with sync_playwright() as p:
             geometry_issues.append((w, h, "motion overlaps control at page end", p3["motionHits"]))
         if p3["overflowEls"]:
             geometry_issues.append((w, h, "overflow at page end", p3["overflowEls"]))
+        if p3["navTextHits"]:
+            geometry_issues.append((w, h, "compact nav overlaps content at page end", p3["navTextHits"]))
         # Keyboard focus traversal: every focused control stays visible, ringed and
         # not covered by the fixed motion control.
         pg.reload(wait_until="load")
