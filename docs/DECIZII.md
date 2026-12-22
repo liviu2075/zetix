@@ -167,6 +167,13 @@ Actualizare: domeniul canonic este exclusiv `https://zetix.dev` (fișierul `CNAM
 - [ ] linkuri externe din Verify și GitHub accesibile
 - [ ] după modificări în repo: commit local + confirmare explicită înainte de push
 
+## Phase 2: securitate și deployment hardening
+
+- `_headers` păstrează abordarea restrictivă (fără `unsafe-inline`/`unsafe-eval`, fără resurse externe) și adaugă explicit `script-src-attr 'none'`, `media-src 'none'`, `frame-src 'none'`, `worker-src 'none'`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `X-Permitted-Cross-Domain-Policies: none` și extinde `Permissions-Policy` cu senzori/fullscreen nefolosiți. Hash-ul SHA-256 al stilului inline din `404.html` rămâne obligatoriu și este verificat de `tests/check-security.js`.
+- Cache/release: toate referințele locale de CSS/JS/iconițe/fonturi din `index.html`, `404.html` și `css/styles.css` poartă `?v=phase2`; `_headers` cere `Cache-Control: public, max-age=0, must-revalidate` pentru HTML/CSS/JS/assets/metadata (404 rămâne `no-store`). La schimbări viitoare de asset-uri se bump-uiește tokenul; nu se revine la asset-uri neversionate cu cache lung fără plan de invalidare.
+- Public boundary: `_redirects` trimite cu 302 la `/` către `/tests/*`, `/docs/*`, `/README.md`, rapoartele de fază și `PROJECT-STATUS.md`; `_headers` adaugă `X-Robots-Tag: noindex` pentru ele. `llms.txt`, `robots.txt`, `sitemap.xml`, `BingSiteAuth.xml`, licențele OFL și `assets/PROVENANCE.md` rămân public intenționat.
+- Ce nu se schimbă fără autorizare: DNS, redirectul `www`→apex (necesită regulă Cloudflare), `includeSubDomains`/preload HSTS, setările din dashboard-ul Cloudflare. Phase 2 se comite local și se publică doar prin fluxul aprobat; producția curentă are setările vechi până la deploy, deci verificarea post-deploy rămâne obligatorie.
+
 ## De făcut (propuneri rămase)
 
 - Indiciu discret că cubul se poate apăsa (pulsație sau „click” după câteva secunde).

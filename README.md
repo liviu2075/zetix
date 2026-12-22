@@ -14,7 +14,8 @@ js/nav.js           cubul de navigare (sigla, o coloană per pagină)
 assets/             sigla (favicon.svg, logo.svg), iconița iOS (apple-touch-icon.png) și fonturile locale (fonts/)
 assets/PROVENANCE.md proveniența și licențele asset-urilor
 assets/fonts/       WOFF2: Space Grotesk 300/500, JetBrains Mono 300/400/700 (latin + latin-ext) + licențele OFL
-_headers            antetele HTTP aplicate de Cloudflare Pages
+_headers            antetele HTTP aplicate de Cloudflare Pages (securitate + cache + noindex)
+_redirects          redirecționează către / fișierele de dev/docs/test neexpuse public
 robots.txt          permite indexarea și indică sitemap.xml
 sitemap.xml         o singură intrare: https://zetix.dev/
 BingSiteAuth.xml    verificarea Bing Webmaster
@@ -65,11 +66,12 @@ apoi `http://localhost:8000`. Nu există build step; fișierele din rădăcină 
 - Obfuscarea adresei de email este activă în zona Cloudflare pe `zetix.dev`: comentariile
   `<!--email_off-->` sunt eliminate din HTML-ul servit, iar adresa rămâne text simplu (verificat cu
   `curl`). Pe `zetix.pages.dev` comentariile rămân vizibile.
-- Cache: HTML/404 neversiunea pe edge (`cf-cache-status: DYNAMIC`), HTML `cache-control: public,
-  max-age=0, must-revalidate`, 404 `no-store`; pe `zetix.dev` asset-urile statice (CSS, fonturi) primesc
-  `cache-control: public, max-age=14400, must-revalidate` de la Cloudflare CDN, iar pe `zetix.pages.dev`
-  `max-age=0, must-revalidate`. Nu există nume de fișiere cu hash, deci cache-ul lung nu ar fi sigur
-  fără versionare.
+- Cache: `_headers` cere `Cache-Control: public, max-age=0, must-revalidate` pentru `/`,
+  `index.html`, `css/*`, `js/*`, `assets/*` și fișierele text metadata; 404 păstrează `no-store` de la
+  host. Toate URL-urile locale de CSS/JS/iconițe/fonturi din HTML și CSS poartă tokenul de release
+  `?v=phase2`, ca o versiune nouă de HTML să nu rămână cu asset-uri vechi din cache (inclusiv când
+  CDN-ul aplică un TTL mai lung). La următoarea schimbare de asset-uri, bump-uiește tokenul.
+  Producția curentă (până la deploy-ul Phase 2) are încă valorile vechi; vezi `PHASE-2-REPORT.md`.
 
 ### Ce rămâne de verificat manual în Cloudflare
 
@@ -84,6 +86,7 @@ email. `README`-ul nu poate dovedi singur aceste setări.
 node tests/run-tests.js            # 79 teste
 node tests/run-phase3-tests.js     # 95 teste
 node tests/run-phase4-tests.js     # 51 teste
+node tests/check-security.js       # 36 verificări de configurare securitate/cache/public boundary
 python3 tests/measure-phase4-browser.py   # 125 verificări Chromium headless (necesită Playwright)
 ```
 

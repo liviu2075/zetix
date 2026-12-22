@@ -1,0 +1,8 @@
+# Development, test and internal handoff files stay in the repository but are
+# not served as public site content by Cloudflare Pages.
+/tests/* / 302
+/docs/* / 302
+/README.md / 302
+/PHASE-1-REPORT.md / 302
+/PHASE-2-REPORT.md / 302
+/PROJECT-STATUS.md / 302
