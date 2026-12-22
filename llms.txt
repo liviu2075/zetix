@@ -1,6 +1,6 @@
 # zetix
 
-> zetix builds websites and apps and handles the technical work underneath them: domain, hosting, security, speed and the legal basics. The site is a single static page (HTML, CSS and JavaScript, no backend) at https://zetix.dev/.
+> zetix builds websites and apps and handles the technical work underneath them: domain, hosting, security, speed and the legal basics. The site is a single static page (HTML, CSS and JavaScript, no build step, no application backend) hosted on Cloudflare Pages at https://zetix.dev/.
 
 zetix is a studio for websites and apps. Every project moves through the same five steps, named after the letters of the studio's name. The page itself is the public content: there is no blog, no documentation, no API and no client portfolio on display.
 
@@ -11,15 +11,16 @@ zetix is a studio for websites and apps. Every project moves through the same fi
 
 ## Verification
 
-- [Proof](https://zetix.dev/#proof): live measurements read by the visitor's own browser on each visit (load timing, page weight, request counts, third-party requests, frame rate) and buttons that re-run them. The page states it uses no cookies, no trackers and no backend.
+- [Proof](https://zetix.dev/#proof): live measurements read by the visitor's own browser on each visit (load timing, page weight, request counts, third-party requests, frame rate) and buttons that re-run them. The page sets no cookies, runs no trackers or analytics, and makes no third-party requests; the host serves static files only, with no application server or database.
 - [Verify](https://zetix.dev/#verify): links to independent scanners that test the live site: SecurityHeaders, SSL Labs, PageSpeed Insights and MDN Observatory.
 
 ## Contact
 
-- [Brief](https://zetix.dev/#brief): a short form that opens a draft email in the visitor's mail app; nothing is stored or sent from the page.
+- [Brief](https://zetix.dev/#brief): a short form whose text is prepared in the visitor's browser and is not sent to a zetix server; it opens a draft email in the visitor's mail app or copies the text to the clipboard.
 - Email: hello@zetix.dev
 
 ## Notes for agents
 
 - zetix does not currently publish any MCP servers, A2A agents or agent skills.
 - The site is a single page; the section links above are anchors within https://zetix.dev/.
+- Source: https://github.com/liviu2075/zetix

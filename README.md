@@ -6,13 +6,21 @@ Landing page pentru zetix (site-uri și aplicații). HTML, CSS și JavaScript si
 
 ```
 index.html          pagina (hero + cinci pagini: what, steps, proof, verify, brief)
+404.html            pagina 404 personalizată (stil inline acoperit de hash-ul din CSP)
 css/styles.css      tot stilul
 js/main.js          hero interactiv, constelația de fundal, telemetria din Proof
 js/brief.js         formularul brief (validare, draft de email, copiere); independent de main.js
 js/nav.js           cubul de navigare (sigla, o coloană per pagină)
 assets/             sigla (favicon.svg, logo.svg), iconița iOS (apple-touch-icon.png) și fonturile locale (fonts/)
-assets/fonts/       WOFF2: Space Grotesk 300/500, JetBrains Mono 300/400/700 (latin + latin-ext)
+assets/PROVENANCE.md proveniența și licențele asset-urilor
+assets/fonts/       WOFF2: Space Grotesk 300/500, JetBrains Mono 300/400/700 (latin + latin-ext) + licențele OFL
+_headers            antetele HTTP aplicate de Cloudflare Pages
+robots.txt          permite indexarea și indică sitemap.xml
+sitemap.xml         o singură intrare: https://zetix.dev/
+BingSiteAuth.xml    verificarea Bing Webmaster
 docs/DECIZII.md     ce s-a decis și ce trebuie păstrat între versiuni
+docs/BASELINE.md    raportul de referință Phase 0
+tests/              testele Node (fără dependențe) și testele Playwright
 ```
 
 ## Rulare locală
@@ -23,19 +31,69 @@ Merge și deschizând `index.html` direct în browser. Pentru un test mai apropi
 python3 -m http.server 8000
 ```
 
-apoi `http://localhost:8000`.
+apoi `http://localhost:8000`. Nu există build step; fișierele din rădăcină sunt servite ca atare.
 
-## Publicare (GitHub Pages + Cloudflare)
+## Arhitectura reală de producție (verificată 2026-12-22)
 
-1. Repo pe GitHub, fișierele la rădăcină, branch `main`.
-2. Settings → Pages → *Deploy from a branch* → `main` / `/ (root)`.
-3. Custom domain: `zetix.dev` (domeniul canonic din HTML este `https://zetix.dev/`). Bifează *Enforce HTTPS* după ce apare certificatul. Fișierul `CNAME` vechi a fost eliminat din repo.
-4. Cloudflare DNS, pentru `zetix.dev`: patru înregistrări `A` către `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` și un `CNAME` pentru `www` către `<utilizator>.github.io`. Lasă-le pe *DNS only* (norișor gri) până se emite certificatul, apoi poți activa proxy-ul.
+| Element | Valoare |
+|---|---|
+| Repository | `https://github.com/liviu2075/zetix`, branch `main` (singurul) |
+| Hosting / origin | **Cloudflare Pages**, proiectul `zetix` (`https://zetix.pages.dev` servește același conținut ca `https://zetix.dev`) |
+| DNS | Cloudflare (`javier.ns.cloudflare.com`, `kinsley.ns.cloudflare.com`); apex și `www` rezolvă către IP-urile anycast Cloudflare (`104.21.53.194`, `172.67.217.247`, IPv6 `2606:4700:...`), deci înregistrările sunt proxied |
+| CDN / proxy | Cloudflare (`server: cloudflare`, `cf-ray`, NEL/Report-To) |
+| TLS | certificat emis de Google Trust Services pentru `zetix.dev` (Cloudflare Universal SSL); HTTP → HTTPS 301 |
+| Trigger deployment | push pe `main` via integrarea Git Cloudflare Pages (fără build command, output directory `/`). Conținutul de pe `zetix.pages.dev` corespunde commit-ului `main`; nu există GitHub Actions sau GitHub Pages configurat (`api/.../pages` → 404). Confirmarea exactă a sursei Git se face în dashboard-ul Cloudflare Pages. |
+| GitHub Pages | **nu este folosit** (API-ul Pages întoarce 404; `liviu2075.github.io/zetix/` → 404) |
+| Redirecturi | HTTP → HTTPS (301) și `www` → același site fără redirect (200) la marginea Cloudflare; nu există fișier `_redirects` în repo |
+| 404 | `404.html` servit cu status 404 și `cache-control: no-store` |
 
-Adresele IP sunt cele din documentația GitHub Pages; verific-le acolo dacă ceva nu merge.
+### Antete HTTP: cine le controlează
+
+- `_headers` din rădăcină este citit și aplicat de **Cloudflare Pages** (nu de GitHub Pages).
+  Confirmat: `https://zetix.pages.dev` întoarce exact aceleași `Content-Security-Policy`,
+  `Strict-Transport-Security`, `X-Frame-Options` și `Permissions-Policy` din `_headers`, inclusiv pe
+  CSS, fonturi și pagina 404.
+- `X-Content-Type-Options: nosniff` și `Referrer-Policy: strict-origin-when-cross-origin` sunt acum
+  scrise explicit și în `_headers` (Cloudflare Pages le adăuga oricum implicit).
+- CSP: `default-src 'none'`; scripturile doar de pe același domeniu; CSS extern din `css/styles.css`;
+  singurul stil inline este în `404.html` și este acoperit printr-un hash SHA-256 (orice modificare a
+  stilului din `404.html` cere actualizarea hash-ului din `_headers`). `connect-src 'none'` blochează
+  cererile de rețea din pagină; `form-action 'none'` este OK pentru că draftul de email se deschide
+  printr-un link `mailto:` creat de script, nu prin trimiterea formularului.
+- Obfuscarea adresei de email este activă în zona Cloudflare pe `zetix.dev`: comentariile
+  `<!--email_off-->` sunt eliminate din HTML-ul servit, iar adresa rămâne text simplu (verificat cu
+  `curl`). Pe `zetix.pages.dev` comentariile rămân vizibile.
+- Cache: HTML/404 neversiunea pe edge (`cf-cache-status: DYNAMIC`), HTML `cache-control: public,
+  max-age=0, must-revalidate`, 404 `no-store`; pe `zetix.dev` asset-urile statice (CSS, fonturi) primesc
+  `cache-control: public, max-age=14400, must-revalidate` de la Cloudflare CDN, iar pe `zetix.pages.dev`
+  `max-age=0, must-revalidate`. Nu există nume de fișiere cu hash, deci cache-ul lung nu ar fi sigur
+  fără versionare.
+
+### Ce rămâne de verificat manual în Cloudflare
+
+Dashboard-ul Cloudflare nu este accesibil din repository. De confirmat acolo: numele exact al
+proiectului Pages, branșa și comenzile de build, regula care adaugă `Referrer-Policy`/`nosniff`
+(dacă nu sunt doar default-urile Pages), TTL-ul de cache al zonei și eventuala regulă de obfuscation
+email. `README`-ul nu poate dovedi singur aceste setări.
+
+## Verificări și teste
+
+```
+node tests/run-tests.js            # 79 teste
+node tests/run-phase3-tests.js     # 95 teste
+node tests/run-phase4-tests.js     # 50 teste
+python3 tests/measure-phase4-browser.py   # 109 verificări Chromium headless (necesită Playwright)
+```
+
+`tests/measure-phase3-browser.py` este un instrument de măsurare în Firefox headless, nu un test
+pass/fail; cere calea către versiunea `before` și opțional `after` a lui `main.js`.
+`tests/capture-fixture.js` extrage topologia curentă; rezultatul trebuie să coincidă cu
+`tests/fixtures/topology-before.json` (aceleași noduri, muchii, grupuri și hash-uri).
 
 ## Reguli de lucru
 
 - Orice schimbare = un commit, cu mesaj clar (ce și de ce).
 - Înainte de a schimba ceva, citește `docs/DECIZII.md`: acolo sunt lucrurile care s-au stabilit și nu trebuie pierdute.
 - Versiunile vechi nu mai stau în fișiere separate: sunt în istoricul git.
+- Nu publica automat și nu modifica remote-ul (push, descriere repo, homepage) fără o verificare
+  finală explicită.

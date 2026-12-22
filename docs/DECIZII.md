@@ -84,6 +84,89 @@ Actualizare: domeniul canonic este exclusiv `https://zetix.dev` (fișierul `CNAM
 - Verificat automat: `node tests/run-tests.js` (79), `node tests/run-phase3-tests.js` (95), `node tests/run-phase4-tests.js` (50) și `tests/measure-phase4-browser.py` (109, Chromium headless) — toate trec. Matrice viewport: 320×568, 360×640, 390×664, 430×740, 768×1024, 1024×768, 1440×900 și landscape 568×320, 640×360, 844×390, 720×450, 1024×500, 512×384; fără scroll orizontal, depășiri, suprapuneri între butonul de mișcare și controalele hero/nav sau ținte invalide. Zoom 200% verificat prin echivalență de layout (viewport CSS înjumătățit cu DPR 2: 1280×720→640×360, 1024×768→512×384, 1440×900→720×450), nu prin zoom nativ în browser.
 - Neverificat: telefon/tabletă fizică, cititor de ecran real, Firefox (binarul Playwright lipsește), înțelegerea de către vizitatori a faptului că hero-ul se poate activa. `#hit` este buton real de 120×120 cu numele „Open zetix”, focalizabil și activabil cu Enter/Space, dar comprehensiunea umană rămâne de testat; ritmul hero-ului nu a fost schimbat fără dovezi.
 
+## Faza 5: securitate, documentație și release
+
+### Arhitectura confirmată (2026-12-22)
+
+- Repository `https://github.com/liviu2075/zetix`, branch `main`. Remote-ul nu se modifică fără confirmare explicită.
+- Hosting real: **Cloudflare Pages**, proiectul `zetix` (`https://zetix.pages.dev` servește același conținut ca `https://zetix.dev`). GitHub Pages nu este configurat (API 404; `liviu2075.github.io/zetix/` 404) și nu există workflow-uri GitHub Actions.
+- DNS în Cloudflare (`javier.ns.cloudflare.com`, `kinsley.ns.cloudflare.com`), apex și `www` proxied către IP-uri anycast Cloudflare. CDN/proxy: Cloudflare.
+- `_headers` este aplicat efectiv de Cloudflare Pages: `zetix.pages.dev` întoarce identic CSP, HSTS, XFO și Permissions-Policy din fișier, inclusiv pe CSS, fonturi și 404. `X-Content-Type-Options` și `Referrer-Policy` sunt acum scrise și în `_headers` (înainte veneau din default-urile Pages).
+- Obfuscarea email-ului din zona Cloudflare respectă `<!--email_off-->` pe `zetix.dev`: comentariile sunt eliminate din răspuns, adresa rămâne text simplu. Pe `zetix.pages.dev` comentariile rămân.
+- `www.zetix.dev` răspunde 200 (fără redirect); HTTP → HTTPS face 301 la marginea Cloudflare. Nu există `_redirects`.
+- 404: `404.html` cu status 404 și `no-store`. Hash-ul SHA-256 din CSP corespunde exact blocului `<style>` din `404.html`; orice modificare a acelui stil cere recalcularea hash-ului.
+- Cache: HTML `public, max-age=0, must-revalidate` (edge `DYNAMIC`); pe `zetix.dev` CSS/fonturile primesc `public, max-age=14400, must-revalidate` de la CDN, pe `zetix.pages.dev` `max-age=0, must-revalidate`. Fără nume cu hash, deci nu se mărește TTL-ul.
+- Trigger deployment: push pe `main` prin integrarea Git Cloudflare Pages (fără build command, output `/`), dedus din conținutul identic cu `main` și absența GitHub Pages/Actions. Confirmarea exactă a setărilor rămâne de făcut în dashboard-ul Cloudflare (necesită acces manual).
+
+### Approved invariants
+
+- Fără build step, fără backend aplicațional, fără baze de date, fără dependențe externe la runtime; pagina merge și deschisă local, și servită ca fișiere statice.
+- Fără audio, fără analytics, fără trackere, fără cereri third-party; fără cookie-uri setate de pagină și fără storage din JS.
+- `js/main.js` rămâne un singur fișier (nu se fragmentează în module) ca preview-ul local fără build să funcționeze; `js/brief.js` rămâne separat pentru ca formularul să funcționeze chiar dacă grafica eșuează.
+- Generatorul determinist al rețelei (125 noduri, PRNG `rnd(5)`, ordinea apelurilor `R()`) rămâne neschimbat; `Math.random` este folosit doar pentru trafic/blocaje și NU se elimină apelurile care influențează secvența generării.
+- CSP nu blochează fonturile locale, SVG-urile, CSS-ul, JavaScript-ul propriu sau comportamentul de contact (mailto prin link creat de script, clipboard, fallback manual). `connect-src 'none'` și `form-action 'none'` rămân.
+- Brief-ul este pregătit în browser și nu este trimis către un server zetix; formularea publică spune explicit că draftul se deschide în aplicația de email și utilizatorul îl trimite de acolo.
+- Fără date structurate inventate (fără ratinguri, recenzii, locații, premii, testimoniale); sitemap-ul conține doar pagina rădăcină, fără ancore.
+- Accesibilitatea și controlul mișcării din Fazele 1–4 rămân valide (reduced motion, Pause/Resume, focus, contrast).
+- Nu se publică automat și nu se modifică remote-ul (push, descriere repo, homepage) fără verificare finală explicită.
+
+### Current implementation
+
+- `_headers`: CSP cu hash pentru 404, HSTS max-age=31536000, X-Frame-Options DENY, Permissions-Policy, X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin. `frame-ancestors 'none'` în CSP + XFO acoperă frame restrictions.
+- `index.html`: texte Proof/Brief/footer corectate — host static fără server aplicațional, brief pregătit în browser și netrimis la serverul zetix, footer „no cookies set by this page · no trackers · no analytics · no application backend”. Meta: title, description, canonical `https://zetix.dev/`, OG/Twitter, JSON-LD Organization + WebSite (doar câmpuri reale: nume, URL, descriere, email, sameAs GitHub). Fără `og:image` pentru că nu există imaginea.
+- `llms.txt`: actualizat cu arhitectura statică (Cloudflare Pages, fără backend aplicațional), formularea despre cookies/trackers/analytics și sursa GitHub.
+- `README.md`: arhitectura reală de deployment, proprietarul antetelor, cache, DNS, redirecturi, 404, trigger și ce rămâne de confirmat în dashboard.
+- `assets/PROVENANCE.md` + `assets/fonts/OFL-*.txt`: proveniența și licențele (Space Grotesk și JetBrains Mono, SIL OFL 1.1; sigla/iconițele proprii).
+- `robots.txt` + `sitemap.xml`: o singură URL canonică; `BingSiteAuth.xml` păstrat.
+- Curățenie: eliminat fișierul neversionat accidental `.txt sitemap.xml` (output de paginare, fără referințe). Nu s-a șters cod din `js/main.js`: `qpt` este folosit de teste, iar `blockMark` este expus de `tests/harness.js`; niciun apel `R()`/`Math.random` nu a fost atins.
+- Verificări automate: `run-tests.js` 79, `run-phase3-tests.js` 95, `run-phase4-tests.js` 50, `measure-phase4-browser.py` 109 — toate trec. Fixture-ul topologic curent coincide cu `tests/fixtures/topology-before.json` pe desktop și narrow (hash noduri/muchii identic). Verificat producția: antete, MIME (`text/html`, `text/css`, `application/javascript`, `font/woff2`, `application/xml`, `text/plain`, `image/svg+xml`, `image/png`), HTTPS, 301 HTTP→HTTPS, 404, resurse locale, emailul neofuscat.
+- Diferențe vizuale: capturi full-page înainte/după la 1440×900 (5959→6003 px înălțime) și 390×664 (7946→8008 px) — creșterea vine din textele mai lungi din Proof/Brief/footer; verificările de viewport, scroll orizontal, suprapuneri și zoom 200% din `measure-phase4-browser.py` trec, fără schimbări de stil sau structură. Toate linkurile externe din `#verify` și GitHub răspund (SecurityHeaders întoarce 403 la `curl`, protecție anti-bot, nu link mort).
+
+### Superseded decisions
+
+- „GitHub Pages + Cloudflare” din README-ul anterior este înlocuit: producția rulează pe Cloudflare Pages, nu pe GitHub Pages; `_headers` este interpretat de Pages, nu de GitHub.
+- „nu există sitemap.xml / CNAME” din `docs/BASELINE.md` rămâne istoric (sitemap-ul există din Faza 3; CNAME nu există).
+- „no backend” simplu și „Nothing is stored or sent from this page” sunt înlocuite cu formulări precise: host static fără server aplicațional / brief pregătit în browser și netrimis către serverul zetix.
+- „Layout fără imagine Open Graph” rămâne decizie deschisă (propunere în lista de mai jos), nu se inventează o imagine.
+- `docs/BASELINE.md` descrie starea Phase 0 și nu se mai actualizează ca sursă curentă; sursa curentă este acest document + `README.md`.
+
+### Known limitations
+
+- Dashboard-ul Cloudflare nu a fost accesibil din repo: numele exact al proiectului Pages, branch-ul de build, regula pentru `Referrer-Policy`/`nosniff` și TTL-ul de cache al zonei trebuie confirmate manual acolo.
+- `www.zetix.dev` servește pagina cu 200 fără redirect către apex; canonical-ul din HTML indică `https://zetix.dev/`, dar nu există redirect la nivel de DNS/edge.
+- Testat doar în Chromium headless; telefon/tabletă fizică, cititor de ecran real și Firefox (testul phase3-browser necesită Firefox+Marionette) rămân neverificate. `measure-phase3-browser.py` nu rulează fără Firefox și argumentele before/after.
+- Pagina 404 folosește un hash CSP care trebuie actualizat manual dacă se schimbă stilul inline.
+- Fișierele din repo (`README.md`, `docs/`, `tests/`, `.nojekyll`) sunt servite public de host din moment ce sunt în root; nu conțin secrete, dar sunt vizibile.
+- Fără `og:image`, fără manifest PWA.
+- Cache-ul de asset-uri nu folosește nume versionate cu hash; TTL-ul mare pe `zetix.dev` poate întârzia actualizările la CSS/fonturi până la revalidare.
+
+### Pending experiments
+
+- Redirect `www` → apex la Cloudflare (Page Rule/Redirect Rule) — de testat impactul SEO și eventualele linkuri existente.
+- Imagine Open Graph 1200×630 PNG + `og:image`/`twitter:image` (fără a inventa conținut).
+- Formular real cu Worker + anti-spam (doar dacă se dorește backend; ar schimba invariantul „fără backend”).
+- Pauză pentru constelația de fundal când tab-ul/hero-ul nu e vizibil.
+- Confirmarea setărilor Cloudflare Pages din dashboard și eventual mutare a regulilor de headers complet în `_headers`.
+- Testare pe dispozitive fizice și cu cititor de ecran real.
+
+### Regression checklist
+
+- [ ] `node tests/run-tests.js` → 79 pass
+- [ ] `node tests/run-phase3-tests.js` → 95 pass
+- [ ] `node tests/run-phase4-tests.js` → 50 pass
+- [ ] `python3 tests/measure-phase4-browser.py` → 109 pass (Playwright Chromium)
+- [ ] `node tests/capture-fixture.js` comparat cu `tests/fixtures/topology-before.json` → desktop + narrow identice
+- [ ] hash-ul `<style>` din `404.html` = hash-ul `style-src` din `_headers`
+- [ ] `curl https://zetix.dev/` → 200, CSP/HSTS/XFO/nosniff/Referrer-Policy/Permissions-Policy prezente, fără `Set-Cookie`
+- [ ] `curl https://zetix.dev/nonexistent` → 404 cu `404.html` și `no-store`
+- [ ] `curl -I http://zetix.dev/` → 301 HTTPS
+- [ ] toate resursele locale se încarcă (CSS, JS, fonturi, SVG, PNG) cu MIME corect; 0 cereri third-party
+- [ ] `hello@zetix.dev` rămâne text simplu în HTML-ul servit (nu `[email protected]`)
+- [ ] capturi vizuale desktop 1440×900 și mobil 390×664 comparate înainte/după
+- [ ] fără audio, analytics, cookie/storage în JS
+- [ ] linkuri externe din Verify și GitHub accesibile
+- [ ] după modificări în repo: commit local + confirmare explicită înainte de push
+
 ## De făcut (propuneri rămase)
 
 - Indiciu discret că cubul se poate apăsa (pulsație sau „click” după câteva secunde).
