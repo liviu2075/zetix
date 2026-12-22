@@ -92,10 +92,10 @@ check("404 favicon URL carries ?v=phase2", /favicon\.svg\?v=phase2/.test(read("4
 
 console.log("\n[3] Public boundary and external dependencies");
 const redirects = read("_redirects");
-for (const src of ["/tests/*", "/docs/*", "/README.md", "/PHASE-1-REPORT.md", "/PHASE-2-REPORT.md", "/PROJECT-STATUS.md"]) {
+for (const src of ["/tests/*", "/docs/*", "/README.md", "/PHASE-1-REPORT.md", "/PHASE-2-REPORT.md", "/PHASE-3-REPORT.md", "/PROJECT-STATUS.md"]) {
   check("_redirects hides development path " + src, new RegExp("^" + src.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s+/\\s+302\\s*$", "m").test(redirects));
 }
-for (const p of ["/tests/*", "/docs/*", "/README.md", "/PHASE-1-REPORT.md", "/PHASE-2-REPORT.md", "/PROJECT-STATUS.md"]) {
+for (const p of ["/tests/*", "/docs/*", "/README.md", "/PHASE-1-REPORT.md", "/PHASE-2-REPORT.md", "/PHASE-3-REPORT.md", "/PROJECT-STATUS.md"]) {
   check("_headers adds noindex for " + p, mergedHeadersFor(headers, p)["x-robots-tag"] === "noindex");
 }
 const runtimeApis = ["js/main.js", "js/brief.js", "js/nav.js"].map((p) => read(p)).join("\n");

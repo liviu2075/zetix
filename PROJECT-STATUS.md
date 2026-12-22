@@ -1,6 +1,6 @@
 # ZETIX — Project Status (Authoritative Handoff)
 
-Last updated: Phase 2 completion (Security & Deployment Hardening).
+Last updated: Phase 3 completion (Commercial Story & Messaging).
 
 ## Current project architecture
 
@@ -23,9 +23,10 @@ Last updated: Phase 2 completion (Security & Deployment Hardening).
   metadata; 404 paths keep host `no-store`. Do not remove the version query without replacing
   the cache-invalidation strategy.
 - **Public boundary:** `_redirects` sends `/tests/*`, `/docs/*`, `/README.md`,
-  `/PHASE-1-REPORT.md`, `/PHASE-2-REPORT.md`, `/PROJECT-STATUS.md` with 302 to `/`; `_headers`
-  adds `X-Robots-Tag: noindex` for those paths. `llms.txt`, `robots.txt`, `sitemap.xml`,
-  `BingSiteAuth.xml`, OFL licenses and `assets/PROVENANCE.md` stay intentionally public.
+  `/PHASE-1-REPORT.md`, `/PHASE-2-REPORT.md`, `/PHASE-3-REPORT.md`, `/PROJECT-STATUS.md` with 302
+  to `/`; `_headers` adds `X-Robots-Tag: noindex` for those paths. `llms.txt`, `robots.txt`,
+  `sitemap.xml`, `BingSiteAuth.xml`, OFL licenses and `assets/PROVENANCE.md` stay intentionally
+  public.
 - **Runtime privacy posture:** no third-party requests, no page-set cookies, no trackers, no
   analytics, no audio; contact form prepares text in the browser and opens a mailto draft /
   copies text (no Zetix server submission).
@@ -47,16 +48,27 @@ Last updated: Phase 2 completion (Security & Deployment Hardening).
   - Privacy/measurement copy is session/device scoped with cache/extensions/blocked-request
     caveats and Verify as separate independent checks; footer claims qualified to the page.
   - Detail: `PHASE-1-REPORT.md`.
-- **Phase 2 — Security & Deployment Hardening: COMPLETE in repository, committed locally; NOT
-  pushed/deployed automatically.**
+- **Phase 2 — Security & Deployment Hardening: COMPLETE, committed (`90d5c54`) and published.**
   - `_headers`: added CSP explicit frame/media/worker/script-src-attr; COOP/CORP/
     X-Permitted-Cross-Domain-Policies; extended Permissions-Policy; explicit revalidating
     Cache-Control for app shells/assets/text metadata; `X-Robots-Tag: noindex` for dev paths.
   - `_redirects`: new 302 boundary for tests/docs/internal handoff files.
   - Release consistency: `?v=phase2` on local CSS/JS/icons/font URLs in `index.html`, `404.html`
     and all 10 `@font-face` URLs in `css/styles.css`.
-  - `tests/check-security.js` (36 checks) added; README and `docs/DECIZII.md` updated.
-  - Detail: `PHASE-2-REPORT.md`.
+  - `tests/check-security.js` added (36 checks; later 38 with PHASE-3 report boundary entry).
+  - Published live via Cloudflare Pages; production headers/redirects/versioned assets verified.
+  - Detail: `PHASE-2-REPORT.md` (historical report written before publication; live status noted here).
+- **Phase 3 — Commercial Story & Messaging: COMPLETE in repository, committed locally; NOT
+  pushed/deployed automatically.**
+  - Rewrote What/Steps/Proof/Verify/Brief copy around one story: visible result → hidden technical
+    work handled → inspectable proof → clear next step. Clarified audience (first website, team
+    app, technical partner), ownership/handover (code and accounts in client's name, docs so another
+    developer can continue), post-launch reachability (fixes/changes, maintenance where applicable),
+    and connected Proof/Verify to client work.
+  - Updated meta/OG/Twitter/JSON-LD descriptions and `llms.txt` to match.
+  - Preserved all Phase 1/2 behavior, security/cache configuration, simulation/privacy wording, logo
+    and visual identity. No fabricated clients, testimonials, pricing, ratings or guarantees.
+  - Detail: `PHASE-3-REPORT.md`.
 - **Earlier repository work (historical docs):** Phase 0 baseline, initial Proof/accessibility,
   motion/reduced-motion hardening, SEO/metadata, static-host security headers, Cloudflare Pages
   release checks, responsive layout/text copy corrections, Brief field removal, yellow tagline,
@@ -64,15 +76,15 @@ Last updated: Phase 2 completion (Security & Deployment Hardening).
 
 ## Current implementation state
 
-- Phase 1 commit `407381b` is on GitHub `main` and live at https://zetix.dev (verified after
-  Phase 1 publish). Phase 2 changes are saved in the working tree and committed locally only;
-  they are **pending the approved deployment workflow** — production does not yet have the new
-  `_headers`/`_redirects`/`?v=phase2` behavior until pushed/deployed.
-- Tests last run in this Phase 2 state:
+- Phase 1 commit `407381b` and Phase 2 commit `90d5c54` are on GitHub `main` and live at
+  https://zetix.dev (Phase 2 publication verified: new headers, redirects and versioned assets
+  active in production). Phase 3 changes are saved and committed locally only; they are **pending
+  the approved deployment workflow** (production still serves Phase 2 copy until pushed/deployed).
+- Tests last run in this Phase 3 state:
   - `node tests/run-tests.js` — **79 passed**
   - `node tests/run-phase3-tests.js` — **95 passed**
   - `node tests/run-phase4-tests.js` — **51 passed**
-  - `node tests/check-security.js` — **36 passed**
+  - `node tests/check-security.js` — **38 passed**
   - `tests/measure-phase4-browser.py` — **125 passed** (Playwright Chromium headless)
   - topology fixture vs `tests/fixtures/topology-before.json` — **identical**
 - Local preview: `python3 -m http.server 8000` → `http://localhost:8000/` (also works by
@@ -99,17 +111,27 @@ Last updated: Phase 2 completion (Security & Deployment Hardening).
   active-section mapping/scrollspy behavior, hover/focus labels and gold focus ring.
 - Simulated network values always labelled generated simulation, never real infrastructure.
   Privacy claims remain page-scoped, qualified, no absolute security/privacy guarantees.
+- Commercial story must stay coherent across What → Steps → Proof → Verify → Brief: visible result
+  (websites/apps), hidden work handled (domain/hosting/security/speed/launch, updates/maintenance
+  where applicable), proof/verify, clear next step. Ownership/handover stays explicit (code and
+  accounts in client's name, source in client's repo, documentation). Do not invent clients,
+  testimonials, results, statistics, certifications, pricing, timelines, SLAs or guarantees; keep
+  the approved "We answer every brief..." promise and honest post-launch wording.
 - Do not change hosting provider, DNS, Cloudflare account settings or external infrastructure
   without explicit authorization; do not expose private config/credentials.
 - Do not publish/push/change remote without explicit human approval (Phase 2 remains local).
 
 ## Outstanding issues / known limitations
 
-- Phase 2 `_headers`/`_redirects`/versioned asset changes are not yet live; after approved
-  deployment, verify on `https://zetix.dev`: new headers (CSP additions, COOP/CORP, Permissions),
-  `_redirects` 302 behavior for dev paths, `X-Robots-Tag`, and asset `cache-control`/`?v=` URLs.
+- Phase 3 copy/docs are not yet deployed; production still serves Phase 2 content until the
+  approved deployment workflow is run.
+- No verified client case study/testimonial/pricing/turnaround exists; these were deliberately not
+  invented. "We answer every brief" and "If something breaks, we fix it" are promises without
+  published response/fix times or a formal SLA; maintenance/updates are described "where
+  applicable" because no packaged terms exist.
 - Cloudflare dashboard settings (branch/build, zone cache/browser TTL, email obfuscation) remain
-  not inspectable from repo; confirm after deploy if Cloudflare overrides `_headers` Cache-Control.
+  not inspectable from repo; zone rules still override asset `Cache-Control` to `max-age=14400` on
+  the custom domain (versioned `?v=` URLs protect release coherence; HTML revalidates).
 - `www.zetix.dev` still serves 200 without apex redirect; requires an approved Cloudflare edge
   redirect rule (DNS/infrastructure change not authorized here).
 - HSTS `includeSubDomains`/preload not enabled; no CSP reporting endpoint (no third-party/backend).
@@ -121,5 +143,4 @@ Last updated: Phase 2 completion (Security & Deployment Hardening).
 
 ## Next phase
 
-**Next phase: Phase 3 — Commercial Story and Messaging.** Not started. Do not start Phase 3 or
-later work until instructed.
+**Next phase: Phase 4.** Not started. Do not start Phase 4 or later work until instructed.

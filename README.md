@@ -23,6 +23,8 @@ docs/DECIZII.md     ce s-a decis și ce trebuie păstrat între versiuni
 docs/BASELINE.md    raportul de referință Phase 0
 PROJECT-STATUS.md   starea curentă a proiectului și handoff-ul autoritativ
 PHASE-1-REPORT.md   raportul pentru Phase 1 (funcționalitate și accesibilitate)
+PHASE-2-REPORT.md   raportul pentru Phase 2 (securitate și deployment hardening)
+PHASE-3-REPORT.md   raportul pentru Phase 3 (poveste comercială și mesaje)
 tests/              testele Node (fără dependențe) și testele Playwright
 ```
 
@@ -86,7 +88,7 @@ email. `README`-ul nu poate dovedi singur aceste setări.
 node tests/run-tests.js            # 79 teste
 node tests/run-phase3-tests.js     # 95 teste
 node tests/run-phase4-tests.js     # 51 teste
-node tests/check-security.js       # 36 verificări de configurare securitate/cache/public boundary
+node tests/check-security.js       # 38 verificări de configurare securitate/cache/public boundary
 python3 tests/measure-phase4-browser.py   # 125 verificări Chromium headless (necesită Playwright)
 ```
 

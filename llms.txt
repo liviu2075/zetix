@@ -1,13 +1,13 @@
 # zetix
 
-> zetix builds websites and apps and handles the technical work underneath them: domain, hosting, security, speed and the legal basics. The site is a single static page (HTML, CSS and JavaScript, no build step, no application backend) hosted on Cloudflare Pages at https://zetix.dev/.
+> zetix builds websites and apps and handles the technical work underneath them: domain, hosting, security, speed, the legal basics, launch and handover. The site is a single static page (HTML, CSS and JavaScript, no build step, no application backend) hosted on Cloudflare Pages at https://zetix.dev/.
 
 zetix is a studio for websites and apps. Every project moves through the same five steps, named after the letters of the studio's name. The page itself is the public content: there is no blog, no documentation, no API and no client portfolio on display.
 
 ## What zetix does
 
-- [What we do](https://zetix.dev/#what): Websites (fast, clear, finished), Apps (tools that do one job well), and everything behind them (domain, hosting, security, speed, the legal basics, explained in plain words).
-- [Five steps](https://zetix.dev/#steps): Listen (a one-page brief), Design (a design to click through before anything is built), Build (plain code, few dependencies, full source in the client's own repository), Prove (checked with public tools, results the client can verify), Send (publish, connect the domain, check from the outside, stay reachable afterwards).
+- [What we do](https://zetix.dev/#what): Websites (clear, fast, built to explain what you do), Apps (focused tools that do one job well), and everything behind them (domain, hosting, security, speed, the practical legal basics, updates and maintenance where applicable, accounts in the client's name, no lock-in).
+- [Five steps](https://zetix.dev/#steps): Listen (a one-page brief with scope in plain words), Design (a clickable design before anything is built), Build (plain code, few dependencies, code and accounts in the client's name, full source in the client's own repository), Prove (checked with public tools, results the client can verify; simulations are labelled), Send (publish, connect the domain, outside checks, stay reachable for fixes and changes, documented handover).
 
 ## Verification
 

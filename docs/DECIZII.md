@@ -174,6 +174,15 @@ Actualizare: domeniul canonic este exclusiv `https://zetix.dev` (fișierul `CNAM
 - Public boundary: `_redirects` trimite cu 302 la `/` către `/tests/*`, `/docs/*`, `/README.md`, rapoartele de fază și `PROJECT-STATUS.md`; `_headers` adaugă `X-Robots-Tag: noindex` pentru ele. `llms.txt`, `robots.txt`, `sitemap.xml`, `BingSiteAuth.xml`, licențele OFL și `assets/PROVENANCE.md` rămân public intenționat.
 - Ce nu se schimbă fără autorizare: DNS, redirectul `www`→apex (necesită regulă Cloudflare), `includeSubDomains`/preload HSTS, setările din dashboard-ul Cloudflare. Phase 2 se comite local și se publică doar prin fluxul aprobat; producția curentă are setările vechi până la deploy, deci verificarea post-deploy rămâne obligatorie.
 
+## Phase 3: poveste comercială și mesaje
+
+- Păstrat firul central: ZETIX preia complexitatea, clientul primește rezultatul simplu. Cele trei idei (ce se vede: website/aplicație; ce se întâmplă dedesubt: dezvoltare, infrastructură, lansare, mentenanță unde se aplică; ce dovedim: măsurători reale, simulare etichetată, cod public, verificări independente) sunt legate în toate cele cinci secțiuni.
+- What: publicul țintă explicit (primul website, aplicație pentru echipă, partener tehnic), rezultatul predat gata de folosit; Websites/Apps orientate pe beneficiu; „Everything behind them” clarifică domeniu, hosting, securitate, viteză, baza legală practică, updates/mentenanță unde se aplică, conturi pe numele clientului, fără lock-in.
+- Steps: Listen include cine folosește și ce intră/nu intră în scope; Design lămurește layout+copy+comportament; Build spune explicit că datele/codul/conturile (domeniu, hosting, unelte) sunt pe numele clientului din prima zi; Prove folosește „privacy” în loc de „cookies”, leagă rezultatele înainte/după lansare și spune că simulările sunt etichetate; Send adaugă predarea (adresă live, conturi, cod) și relația după lansare (fixes/changes, documentație pentru continuitate cu alt dezvoltator).
+- Proof: lead-ul pornește de la „calitatea trebuie să fie vizibilă, nu pe încredere” și leagă pagina de modul de lucru; rămân neatinse formulările verificabile Phase 1 („generated illustration, not real infrastructure”, nota de simulare, limitele măsurătorilor din browser, privacy). Verify leagă scanerele externe de verificările făcute pe proiectele clienților înainte de lansare. Brief cere ce are în minte clientul, când contează și ce a mers prost înainte; câmpurile și comportamentul rămân neschimbate.
+- Fără fapte inventate: fără clienți, testimoniale, ratinguri, premii, prețuri, termene, SLA sau garanții. Ideile de caz demonstrativ, prețuri/pachete, testimonial, FAQ, imagine OG și funcții interactive noi rămân amânate și sunt documentate în `PHASE-3-REPORT.md`.
+- Metadata (`description`, OG/Twitter, JSON-LD Organization) și `llms.txt` aliniate la mesajul nou; fără schimbări de CSS/JS, securitate, hosting, DNS, logo sau design.
+
 ## De făcut (propuneri rămase)
 
 - Indiciu discret că cubul se poate apăsa (pulsație sau „click” după câteva secunde).
