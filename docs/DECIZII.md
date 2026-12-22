@@ -205,6 +205,12 @@ Actualizare: domeniul canonic este exclusiv `https://zetix.dev` (fișierul `CNAM
 - Token release urcat la `?v=phase6`; `tests/check-security.js` îl derivă automat. Testele browser verifică acum nav compact (fără SVG, lățime ≤64px, 5 linkuri text cu etichete și ținte ≥24×24) și lipsa suprapunerii cu conținutul. `/PHASE-6-REPORT.md` adăugat în boundary-ul existent noindex/302.
 - Phase 6 rămâne commit local până la publicare aprobată; producția curentă e Phase 5 live (`395f8d8`, `?v=phase5`).
 
+## Phase 7: polish final și oportunități viitoare
+
+- Audit final client/tehnic/vizual: oferta, călătoria și promisiunile sunt coerente; fără ID-uri duplicate, ancore rupte, controale fără nume sau imagini fără alt; un singur `h1` cu nume accesibil corect; linkuri externe valide (SecurityHeaders dă 403 la `curl`, anti-bot). Singura inconsistență vizuală reală era pagina 404 (paletă veche `#0b0d0c/#e8ece9/#9aa5a0/#E3B341` și lipsa focus-ului vizibil) — aliniată la tokenurile site-ului (`#07090c/#eef3f8/#c4d0dc/#E3B04B`) cu `a:focus-visible`; hash-ul CSP `style-src` din `_headers` actualizat corespunzător, fără slăbirea politicii.
+- Documentație corectată: Phase 6 e publicat live (`ae96166`, `?v=phase6`), Phase 7 e doar commit local; proiectul nu e declarat production-complete până la auditul final end-to-end și publicarea aprobată. `/PHASE-7-REPORT.md` adăugat în boundary-ul existent noindex/302; testul de securitate descoperă dinamic rapoartele (48 verificări).
+- Fără funcții speculative, secțiuni noi, schimbări de JS/CSS sau bump de token în Phase 7. Oportunitățile viitoare prioritizate (caz demonstrativ verificat, ofertă mentenanță/SLA aprobată, redirect www/apex + HSTS, imagine OG, testare dispozitive/reale, alternativă la gutter-ul mobil, CSP reporting, curățenie asset-uri) sunt în `PHASE-7-REPORT.md` și rămân neimplementate.
+
 ## De făcut (propuneri rămase)
 
 - Indiciu discret că cubul se poate apăsa (pulsație sau „click” după câteva secunde).

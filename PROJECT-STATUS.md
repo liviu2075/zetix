@@ -1,6 +1,7 @@
 # ZETIX — Project Status (Authoritative Handoff)
 
-Last updated: Phase 6 completion (Responsive Design & Accessibility Refinement).
+Last updated: Phase 7 local completion (Final Polish & Future Opportunities) — pending final
+end-to-end audit and production publication.
 
 ## Current project architecture
 
@@ -37,9 +38,9 @@ Last updated: Phase 6 completion (Responsive Design & Accessibility Refinement).
   selectors and `--stub`/`.lead + .lead` were removed.
 - **Public boundary:** `_redirects` sends `/tests/*`, `/docs/*`, `/README.md`,
   `/PHASE-1-REPORT.md`, `/PHASE-2-REPORT.md`, `/PHASE-3-REPORT.md`, `/PHASE-4-REPORT.md`,
-  `/PHASE-5-REPORT.md`, `/PHASE-6-REPORT.md`, `/PROJECT-STATUS.md` with 302 to `/`; `_headers`
-  adds `X-Robots-Tag: noindex` for those paths; security test discovers `PHASE-*-REPORT.md`
-  dynamically. `llms.txt`, `robots.txt`,
+  `/PHASE-5-REPORT.md`, `/PHASE-6-REPORT.md`, `/PHASE-7-REPORT.md`, `/PROJECT-STATUS.md` with 302
+  to `/`; `_headers` adds `X-Robots-Tag: noindex` for those paths; security test discovers
+  `PHASE-*-REPORT.md` dynamically. `llms.txt`, `robots.txt`,
   `sitemap.xml`, `BingSiteAuth.xml`, OFL licenses and `assets/PROVENANCE.md` stay intentionally
   public.
 - **Runtime privacy posture:** no third-party requests, no page-set cookies, no trackers, no
@@ -108,15 +109,24 @@ Last updated: Phase 6 completion (Responsive Design & Accessibility Refinement).
     overlaps section headings/leads while scrolling. Recommended separate targeted visual fix
     (safe area/offset/compact state); main nav not modified in Phase 5.
   - Detail: `PHASE-5-REPORT.md`.
-- **Phase 6 — Responsive Design & Accessibility Refinement: COMPLETE in repository, committed
-  locally; NOT pushed/deployed automatically.**
+- **Phase 6 — Responsive Design & Accessibility Refinement: COMPLETE, committed (`ae96166`) and
+  published.**
   - Removed oversized fixed logo cube from `#nv`; replaced with compact vertical text rail
     (54×238, five 44×44 labelled links, active gold indicator, focus ring, hero-hidden/scrollspy
     preserved). Reserved main/footer right gutters so the rail never covers headings, paragraphs,
     form fields or controls; removed obsolete cube CSS/SVG and simplified `js/nav.js`.
   - Updated browser tests for compact nav + overlap checks; bumped token to `?v=phase6`; added
-    `/PHASE-6-REPORT.md` to existing noindex/302 boundary.
+    `/PHASE-6-REPORT.md` to existing noindex/302 boundary. Production publication verified
+    (`ae96166` live at https://zetix.dev with `?v=phase6`, compact nav, all 5 destinations).
   - Detail: `PHASE-6-REPORT.md`.
+- **Phase 7 — Final Polish & Future Opportunities: COMPLETE locally, committed locally; NOT
+  pushed/deployed automatically.**
+  - Full customer/technical/visual audit found no new copy/feature gaps. Polished `404.html`
+    palette/focus style to match site tokens (`#07090c`, `#eef3f8`, `#c4d0dc`, `#E3B04B`) and
+    updated 404 CSP SHA-256 hash in `_headers`; corrected stale Phase 6/deployment status in docs;
+    added `/PHASE-7-REPORT.md` to existing noindex/302 boundary.
+  - No JS/CSS behavior changes, no token bump, no speculative features/sections/promises.
+  - Detail: `PHASE-7-REPORT.md` (includes prioritized future opportunities table).
 - **Earlier repository work (historical docs):** Phase 0 baseline, initial Proof/accessibility,
   motion/reduced-motion hardening, SEO/metadata, static-host security headers, Cloudflare Pages
   release checks, responsive layout/text copy corrections, Brief field removal, yellow tagline,
@@ -126,16 +136,17 @@ Last updated: Phase 6 completion (Responsive Design & Accessibility Refinement).
 
 - Phase 1 (`407381b`), Phase 2 (`90d5c54`), Phase 3 (`bd0bb37`), Phase 4 (`f8a171a`) and Phase 5
   (`395f8d8`) commits are on GitHub `main` and live at https://zetix.dev (Phase 5 live verified with
-  `?v=phase5`, 4 font-face rules, 2 live font requests, duplicate fonts removed). Phase 6 changes
-  are saved and committed locally only; they are **pending the approved deployment workflow**.
-- Tests last run in this Phase 6 state:
+  `?v=phase6`, compact 54×238 nav rail with five 44×44 links, 0 overlaps, 2 live font requests).
+  Phase 7 changes are committed locally only; they are **pending the final end-to-end audit and
+  approved production publication**.
+- Tests last run in this Phase 7 state:
   - `node tests/run-tests.js` — **79 passed**
   - `node tests/run-phase3-tests.js` — **95 passed**
   - `node tests/run-phase4-tests.js` — **51 passed**
-  - `node tests/check-security.js` — **46 passed**
+  - `node tests/check-security.js` — **48 passed**
   - `tests/measure-phase4-browser.py` — **124 passed** (Playwright Chromium headless)
   - topology fixture vs `tests/fixtures/topology-before.json` — **identical**
-- Phase 6 responsive matrix at 320×640, 360×800, 390×664, 768×1024, 1024×768, 1440×900, 568×320:
+- Phase 6/7 responsive matrix at 320×640, 360×800, 390×664, 768×1024, 1024×768, 1440×900, 568×320:
   no horizontal overflow, 0 nav/text overlaps, nav box 54×238 with five 44×44 targets, no console
   errors. Mobile page height increases due reserved gutter (390×664: 8454→8901px). Phase 4
   performance results remain as recorded in `PHASE-4-REPORT.md`.
@@ -175,15 +186,20 @@ Last updated: Phase 6 completion (Responsive Design & Accessibility Refinement).
 
 ## Outstanding issues / known limitations
 
-- Phase 6 compact-nav/gutter/token changes are not yet deployed; production still serves Phase 5
-  (`395f8d8`, `?v=phase5`) until the approved deployment workflow is run. Post-deploy verify
-  `?v=phase6`, compact nav, and no overlap on production.
+- Phase 7 changes (404 palette/focus polish + CSP hash + docs) are local only; production still
+  serves Phase 6 (`ae96166`, `?v=phase6`) until the separate final end-to-end audit and approved
+  deployment. The project is **not** claimed production-complete until that final audit and
+  publication finish.
 - Reserving the nav gutter narrows mobile content (390px main content width −52px; page height
   increases). This is intentional to prevent the fixed nav covering content; a collapsible or
   in-flow nav could avoid the gutter in a future design pass.
 - `assets/logo.svg` remains unreferenced by the page (kept as documented brand asset). `#bk` Back
   logo remains functional in the hero; main nav no longer uses the large logo cube (Phase 6
   approved change).
+- Future opportunities prioritized in `PHASE-7-REPORT.md`: final audit/deploy, verified case study,
+  approved maintenance/support terms, www→apex + HSTS preload decision, OG social image,
+  real-device/Firefox/screen-reader pass, mobile gutter alternative, CSP report endpoint (deferred),
+  asset cleanup/subsetting (low priority).
 - No verified client case study/testimonial/pricing/turnaround exists; these were deliberately not
   invented. "We answer every brief" and "If something breaks, we fix it" are promises without
   published response/fix times or a formal SLA; maintenance/updates are described "where
@@ -200,6 +216,8 @@ Last updated: Phase 6 completion (Responsive Design & Accessibility Refinement).
 - `docs/BASELINE.md` is a historical Phase 0 snapshot; use this file, phase reports and
   `docs/DECIZII.md` for current state.
 
-## Next phase
+## Next step
 
-**Next phase: Phase 6.** Not started. Do not start Phase 6 or later work until instructed.
+**Final comprehensive end-to-end audit of all seven phases, followed by approved production
+publication.** Phase 7 is the last planned implementation phase; do not start further development
+phases or deploy automatically.
