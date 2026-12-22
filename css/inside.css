@@ -1,0 +1,296 @@
+/* INSIDE page — uses the shared ZETIX tokens, fonts and spacing from styles.css. */
+
+body.inside{
+  position:relative;
+  background-color:var(--bg);
+  color:var(--mu);
+  font-family:'Space Grotesk',system-ui,-apple-system,sans-serif;
+  font-size:var(--type-body);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+
+/* Fixed artwork layer behind the page: the supplied Kintsugi background,
+   sized slightly larger than the larger of page width and page length. */
+.inside .kintsugi{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+.inside .kintsugi svg{
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  display:block;
+  max-width:none;
+  height:auto;
+  aspect-ratio:1920/8000;
+}
+.inside .kintsugi path{
+  fill:none;
+  stroke:#ffdc8a;
+  stroke-width:2.4;
+  stroke-linecap:round;
+  stroke-dasharray:12 1100;
+  opacity:.3;
+  mix-blend-mode:screen;
+  filter:blur(1.2px);
+  animation:inside-flow var(--t) cubic-bezier(.45,.2,.6,.8) var(--o) infinite;
+}
+@keyframes inside-flow{
+  from{stroke-dashoffset:12}
+  to{stroke-dashoffset:-1088}
+}
+html[data-motion="paused"] .inside .kintsugi path{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){
+  html:not([data-motion="running"]) .inside .kintsugi path{display:none}
+}
+
+.inside main{
+  position:relative;
+  z-index:1;
+  max-width:1240px;
+  margin:0 auto;
+  padding:0 24px 88px;
+  border-top:0;
+  background:transparent;
+}
+
+.inside .hero{padding:64px 0 24px;background:transparent}
+.inside h1{
+  margin:0 0 16px;
+  font-weight:300;
+  font-size:var(--type-display);
+  line-height:1.15;
+  color:var(--tx);
+}
+.inside .hero .lead{
+  margin:0;
+  font-size:var(--type-sub);
+  font-weight:300;
+  line-height:1.3;
+  color:var(--tx);
+}
+
+.inside .x{padding:56px 0 0;scroll-margin-top:0;border-top:0}
+.inside .x h2{
+  margin:0 0 16px;
+  font-size:var(--type-display);
+  font-weight:300;
+  line-height:1.15;
+  color:var(--tx);
+}
+.inside .x p{
+  margin:0 0 16px;
+  font-size:var(--type-body);
+  line-height:1.65;
+  color:var(--mu);
+}
+.inside .x strong{
+  color:var(--logo);
+  font-weight:500;
+}
+.inside hr{
+  max-width:1240px;
+  margin:64px 0 0;
+  border:0;
+  border-top:1px solid var(--line);
+}
+.inside .x .sig{
+  color:var(--dim);
+}
+
+@media (max-width:700px){
+  .inside main{padding:0 20px 72px}
+  .inside .hero{padding:40px 0 20px}
+  .inside .x{padding-top:40px}
+  .inside hr{margin-top:48px}
+}
+@media print{
+  .inside .kintsugi{display:none}
+}
+
+/* Per-path timing extracted from the supplied background. */
+.inside .kintsugi svg path:nth-of-type(1){--t:15.2s;--o:-20.9s}
+.inside .kintsugi svg path:nth-of-type(2){--t:15.2s;--o:-20.9s}
+.inside .kintsugi svg path:nth-of-type(3){--t:15.9s;--o:-25.6s}
+.inside .kintsugi svg path:nth-of-type(4){--t:15.9s;--o:-25.6s}
+.inside .kintsugi svg path:nth-of-type(5){--t:14.6s;--o:-9.4s}
+.inside .kintsugi svg path:nth-of-type(6){--t:14.6s;--o:-9.4s}
+.inside .kintsugi svg path:nth-of-type(7){--t:14.2s;--o:-17.1s}
+.inside .kintsugi svg path:nth-of-type(8){--t:14.2s;--o:-17.1s}
+.inside .kintsugi svg path:nth-of-type(9){--t:17.5s;--o:-18.0s}
+.inside .kintsugi svg path:nth-of-type(10){--t:17.5s;--o:-18.0s}
+.inside .kintsugi svg path:nth-of-type(11){--t:13.6s;--o:-21.9s}
+.inside .kintsugi svg path:nth-of-type(12){--t:13.6s;--o:-21.9s}
+.inside .kintsugi svg path:nth-of-type(13){--t:12.4s;--o:-0.8s}
+.inside .kintsugi svg path:nth-of-type(14){--t:12.4s;--o:-0.8s}
+.inside .kintsugi svg path:nth-of-type(15){--t:11.1s;--o:-15.2s}
+.inside .kintsugi svg path:nth-of-type(16){--t:11.1s;--o:-15.2s}
+.inside .kintsugi svg path:nth-of-type(17){--t:12.6s;--o:-19.0s}
+.inside .kintsugi svg path:nth-of-type(18){--t:12.6s;--o:-19.0s}
+.inside .kintsugi svg path:nth-of-type(19){--t:12.4s;--o:-17.0s}
+.inside .kintsugi svg path:nth-of-type(20){--t:12.4s;--o:-17.0s}
+.inside .kintsugi svg path:nth-of-type(21){--t:11.2s;--o:-19.4s}
+.inside .kintsugi svg path:nth-of-type(22){--t:11.2s;--o:-19.4s}
+.inside .kintsugi svg path:nth-of-type(23){--t:9.5s;--o:-15.1s}
+.inside .kintsugi svg path:nth-of-type(24){--t:9.5s;--o:-15.1s}
+.inside .kintsugi svg path:nth-of-type(25){--t:6.8s;--o:-5.2s}
+.inside .kintsugi svg path:nth-of-type(26){--t:6.8s;--o:-5.2s}
+.inside .kintsugi svg path:nth-of-type(27){--t:9.6s;--o:-15.4s}
+.inside .kintsugi svg path:nth-of-type(28){--t:9.6s;--o:-15.4s}
+.inside .kintsugi svg path:nth-of-type(29){--t:6.0s;--o:-3.1s}
+.inside .kintsugi svg path:nth-of-type(30){--t:6.0s;--o:-3.1s}
+.inside .kintsugi svg path:nth-of-type(31){--t:5.7s;--o:-7.1s}
+.inside .kintsugi svg path:nth-of-type(32){--t:5.7s;--o:-7.1s}
+.inside .kintsugi svg path:nth-of-type(33){--t:6.0s;--o:-9.9s}
+.inside .kintsugi svg path:nth-of-type(34){--t:6.0s;--o:-9.9s}
+.inside .kintsugi svg path:nth-of-type(35){--t:5.4s;--o:-5.9s}
+.inside .kintsugi svg path:nth-of-type(36){--t:5.4s;--o:-5.9s}
+.inside .kintsugi svg path:nth-of-type(37){--t:5.4s;--o:-4.8s}
+.inside .kintsugi svg path:nth-of-type(38){--t:5.4s;--o:-4.8s}
+.inside .kintsugi svg path:nth-of-type(39){--t:5.8s;--o:-5.4s}
+.inside .kintsugi svg path:nth-of-type(40){--t:5.8s;--o:-5.4s}
+.inside .kintsugi svg path:nth-of-type(41){--t:5.8s;--o:-7.4s}
+.inside .kintsugi svg path:nth-of-type(42){--t:5.8s;--o:-7.4s}
+.inside .kintsugi svg path:nth-of-type(43){--t:5.3s;--o:-3.7s}
+.inside .kintsugi svg path:nth-of-type(44){--t:5.3s;--o:-3.7s}
+.inside .kintsugi svg path:nth-of-type(45){--t:4.7s;--o:-6.8s}
+.inside .kintsugi svg path:nth-of-type(46){--t:4.7s;--o:-6.8s}
+.inside .kintsugi svg path:nth-of-type(47){--t:4.8s;--o:-9.1s}
+.inside .kintsugi svg path:nth-of-type(48){--t:4.8s;--o:-9.1s}
+.inside .kintsugi svg path:nth-of-type(49){--t:4.9s;--o:-5.3s}
+.inside .kintsugi svg path:nth-of-type(50){--t:4.9s;--o:-5.3s}
+.inside .kintsugi svg path:nth-of-type(51){--t:5.7s;--o:-2.0s}
+.inside .kintsugi svg path:nth-of-type(52){--t:5.7s;--o:-2.0s}
+.inside .kintsugi svg path:nth-of-type(53){--t:4.6s;--o:-1.3s}
+.inside .kintsugi svg path:nth-of-type(54){--t:4.6s;--o:-1.3s}
+.inside .kintsugi svg path:nth-of-type(55){--t:4.1s;--o:-7.4s}
+.inside .kintsugi svg path:nth-of-type(56){--t:4.1s;--o:-7.4s}
+.inside .kintsugi svg path:nth-of-type(57){--t:3.9s;--o:-6.9s}
+.inside .kintsugi svg path:nth-of-type(58){--t:3.9s;--o:-6.9s}
+.inside .kintsugi svg path:nth-of-type(59){--t:3.7s;--o:-5.6s}
+.inside .kintsugi svg path:nth-of-type(60){--t:3.7s;--o:-5.6s}
+.inside .kintsugi svg path:nth-of-type(61){--t:5.2s;--o:-1.9s}
+.inside .kintsugi svg path:nth-of-type(62){--t:5.2s;--o:-1.9s}
+.inside .kintsugi svg path:nth-of-type(63){--t:3.7s;--o:-3.2s}
+.inside .kintsugi svg path:nth-of-type(64){--t:3.7s;--o:-3.2s}
+.inside .kintsugi svg path:nth-of-type(65){--t:3.7s;--o:-2.5s}
+.inside .kintsugi svg path:nth-of-type(66){--t:3.7s;--o:-2.5s}
+.inside .kintsugi svg path:nth-of-type(67){--t:3.1s;--o:-0.4s}
+.inside .kintsugi svg path:nth-of-type(68){--t:3.1s;--o:-0.4s}
+.inside .kintsugi svg path:nth-of-type(69){--t:4.5s;--o:-1.3s}
+.inside .kintsugi svg path:nth-of-type(70){--t:4.5s;--o:-1.3s}
+.inside .kintsugi svg path:nth-of-type(71){--t:4.5s;--o:-5.4s}
+.inside .kintsugi svg path:nth-of-type(72){--t:4.5s;--o:-5.4s}
+.inside .kintsugi svg path:nth-of-type(73){--t:3.0s;--o:-5.6s}
+.inside .kintsugi svg path:nth-of-type(74){--t:3.0s;--o:-5.6s}
+.inside .kintsugi svg path:nth-of-type(75){--t:3.2s;--o:-3.9s}
+.inside .kintsugi svg path:nth-of-type(76){--t:3.2s;--o:-3.9s}
+.inside .kintsugi svg path:nth-of-type(77){--t:3.6s;--o:-1.0s}
+.inside .kintsugi svg path:nth-of-type(78){--t:3.6s;--o:-1.0s}
+.inside .kintsugi svg path:nth-of-type(79){--t:3.0s;--o:-3.5s}
+.inside .kintsugi svg path:nth-of-type(80){--t:3.0s;--o:-3.5s}
+.inside .kintsugi svg path:nth-of-type(81){--t:3.0s;--o:-0.2s}
+.inside .kintsugi svg path:nth-of-type(82){--t:3.0s;--o:-0.2s}
+.inside .kintsugi svg path:nth-of-type(83){--t:3.3s;--o:-5.6s}
+.inside .kintsugi svg path:nth-of-type(84){--t:3.3s;--o:-5.6s}
+.inside .kintsugi svg path:nth-of-type(85){--t:3.0s;--o:-0.4s}
+.inside .kintsugi svg path:nth-of-type(86){--t:3.0s;--o:-0.4s}
+.inside .kintsugi svg path:nth-of-type(87){--t:3.0s;--o:-1.4s}
+.inside .kintsugi svg path:nth-of-type(88){--t:3.0s;--o:-1.4s}
+.inside .kintsugi svg path:nth-of-type(89){--t:3.5s;--o:-1.0s}
+.inside .kintsugi svg path:nth-of-type(90){--t:3.5s;--o:-1.0s}
+.inside .kintsugi svg path:nth-of-type(91){--t:3.1s;--o:-1.1s}
+.inside .kintsugi svg path:nth-of-type(92){--t:3.1s;--o:-1.1s}
+.inside .kintsugi svg path:nth-of-type(93){--t:3.0s;--o:-2.5s}
+.inside .kintsugi svg path:nth-of-type(94){--t:3.0s;--o:-2.5s}
+.inside .kintsugi svg path:nth-of-type(95){--t:3.0s;--o:-4.7s}
+.inside .kintsugi svg path:nth-of-type(96){--t:3.0s;--o:-4.7s}
+.inside .kintsugi svg path:nth-of-type(97){--t:3.0s;--o:-3.7s}
+.inside .kintsugi svg path:nth-of-type(98){--t:3.0s;--o:-3.7s}
+.inside .kintsugi svg path:nth-of-type(99){--t:3.0s;--o:-3.3s}
+.inside .kintsugi svg path:nth-of-type(100){--t:3.0s;--o:-3.3s}
+.inside .kintsugi svg path:nth-of-type(101){--t:3.0s;--o:-1.4s}
+.inside .kintsugi svg path:nth-of-type(102){--t:3.0s;--o:-1.4s}
+.inside .kintsugi svg path:nth-of-type(103){--t:3.0s;--o:-1.8s}
+.inside .kintsugi svg path:nth-of-type(104){--t:3.0s;--o:-1.8s}
+.inside .kintsugi svg path:nth-of-type(105){--t:3.0s;--o:-3.0s}
+.inside .kintsugi svg path:nth-of-type(106){--t:3.0s;--o:-3.0s}
+.inside .kintsugi svg path:nth-of-type(107){--t:3.0s;--o:-0.0s}
+.inside .kintsugi svg path:nth-of-type(108){--t:3.0s;--o:-0.0s}
+.inside .kintsugi svg path:nth-of-type(109){--t:3.0s;--o:-1.2s}
+.inside .kintsugi svg path:nth-of-type(110){--t:3.0s;--o:-1.2s}
+.inside .kintsugi svg path:nth-of-type(111){--t:3.0s;--o:-4.5s}
+.inside .kintsugi svg path:nth-of-type(112){--t:3.0s;--o:-4.5s}
+.inside .kintsugi svg path:nth-of-type(113){--t:3.0s;--o:-0.9s}
+.inside .kintsugi svg path:nth-of-type(114){--t:3.0s;--o:-0.9s}
+.inside .kintsugi svg path:nth-of-type(115){--t:3.0s;--o:-0.0s}
+.inside .kintsugi svg path:nth-of-type(116){--t:3.0s;--o:-0.0s}
+.inside .kintsugi svg path:nth-of-type(117){--t:3.0s;--o:-5.2s}
+.inside .kintsugi svg path:nth-of-type(118){--t:3.0s;--o:-5.2s}
+.inside .kintsugi svg path:nth-of-type(119){--t:3.0s;--o:-3.2s}
+.inside .kintsugi svg path:nth-of-type(120){--t:3.0s;--o:-3.2s}
+.inside .kintsugi svg path:nth-of-type(121){--t:3.0s;--o:-2.9s}
+.inside .kintsugi svg path:nth-of-type(122){--t:3.0s;--o:-2.9s}
+.inside .kintsugi svg path:nth-of-type(123){--t:3.0s;--o:-1.9s}
+.inside .kintsugi svg path:nth-of-type(124){--t:3.0s;--o:-1.9s}
+.inside .kintsugi svg path:nth-of-type(125){--t:3.0s;--o:-3.5s}
+.inside .kintsugi svg path:nth-of-type(126){--t:3.0s;--o:-3.5s}
+.inside .kintsugi svg path:nth-of-type(127){--t:3.0s;--o:-3.5s}
+.inside .kintsugi svg path:nth-of-type(128){--t:3.0s;--o:-3.5s}
+.inside .kintsugi svg path:nth-of-type(129){--t:3.0s;--o:-3.9s}
+.inside .kintsugi svg path:nth-of-type(130){--t:3.0s;--o:-3.9s}
+.inside .kintsugi svg path:nth-of-type(131){--t:3.0s;--o:-4.3s}
+.inside .kintsugi svg path:nth-of-type(132){--t:3.0s;--o:-4.3s}
+.inside .kintsugi svg path:nth-of-type(133){--t:3.0s;--o:-3.6s}
+.inside .kintsugi svg path:nth-of-type(134){--t:3.0s;--o:-3.6s}
+.inside .kintsugi svg path:nth-of-type(135){--t:3.0s;--o:-5.8s}
+.inside .kintsugi svg path:nth-of-type(136){--t:3.0s;--o:-5.8s}
+.inside .kintsugi svg path:nth-of-type(137){--t:3.0s;--o:-0.6s}
+.inside .kintsugi svg path:nth-of-type(138){--t:3.0s;--o:-0.6s}
+.inside .kintsugi svg path:nth-of-type(139){--t:3.0s;--o:-0.7s}
+.inside .kintsugi svg path:nth-of-type(140){--t:3.0s;--o:-0.7s}
+.inside .kintsugi svg path:nth-of-type(141){--t:3.0s;--o:-5.3s}
+.inside .kintsugi svg path:nth-of-type(142){--t:3.0s;--o:-5.3s}
+.inside .kintsugi svg path:nth-of-type(143){--t:3.0s;--o:-3.8s}
+.inside .kintsugi svg path:nth-of-type(144){--t:3.0s;--o:-3.8s}
+.inside .kintsugi svg path:nth-of-type(145){--t:3.0s;--o:-1.1s}
+.inside .kintsugi svg path:nth-of-type(146){--t:3.0s;--o:-1.1s}
+.inside .kintsugi svg path:nth-of-type(147){--t:3.0s;--o:-0.2s}
+.inside .kintsugi svg path:nth-of-type(148){--t:3.0s;--o:-0.2s}
+.inside .kintsugi svg path:nth-of-type(149){--t:3.0s;--o:-2.7s}
+.inside .kintsugi svg path:nth-of-type(150){--t:3.0s;--o:-2.7s}
+.inside .kintsugi svg path:nth-of-type(151){--t:3.0s;--o:-2.2s}
+.inside .kintsugi svg path:nth-of-type(152){--t:3.0s;--o:-2.2s}
+.inside .kintsugi svg path:nth-of-type(153){--t:3.0s;--o:-5.3s}
+.inside .kintsugi svg path:nth-of-type(154){--t:3.0s;--o:-5.3s}
+.inside .kintsugi svg path:nth-of-type(155){--t:3.0s;--o:-4.1s}
+.inside .kintsugi svg path:nth-of-type(156){--t:3.0s;--o:-4.1s}
+.inside .kintsugi svg path:nth-of-type(157){--t:3.0s;--o:-4.7s}
+.inside .kintsugi svg path:nth-of-type(158){--t:3.0s;--o:-4.7s}
+.inside .kintsugi svg path:nth-of-type(159){--t:3.0s;--o:-5.6s}
+.inside .kintsugi svg path:nth-of-type(160){--t:3.0s;--o:-5.6s}
+.inside .kintsugi svg path:nth-of-type(161){--t:3.0s;--o:-1.6s}
+.inside .kintsugi svg path:nth-of-type(162){--t:3.0s;--o:-1.6s}
+.inside .kintsugi svg path:nth-of-type(163){--t:3.0s;--o:-5.9s}
+.inside .kintsugi svg path:nth-of-type(164){--t:3.0s;--o:-5.9s}
+.inside .kintsugi svg path:nth-of-type(165){--t:3.0s;--o:-2.7s}
+.inside .kintsugi svg path:nth-of-type(166){--t:3.0s;--o:-2.7s}
+.inside .kintsugi svg path:nth-of-type(167){--t:3.0s;--o:-5.3s}
+.inside .kintsugi svg path:nth-of-type(168){--t:3.0s;--o:-5.3s}
+.inside .kintsugi svg path:nth-of-type(169){--t:3.0s;--o:-2.9s}
+.inside .kintsugi svg path:nth-of-type(170){--t:3.0s;--o:-2.9s}
+.inside .kintsugi svg path:nth-of-type(171){--t:3.0s;--o:-4.8s}
+.inside .kintsugi svg path:nth-of-type(172){--t:3.0s;--o:-4.8s}
+.inside .kintsugi svg path:nth-of-type(173){--t:3.0s;--o:-3.6s}
+.inside .kintsugi svg path:nth-of-type(174){--t:3.0s;--o:-3.6s}
+.inside .kintsugi svg path:nth-of-type(175){--t:3.0s;--o:-4.7s}
+.inside .kintsugi svg path:nth-of-type(176){--t:3.0s;--o:-4.7s}
+.inside .kintsugi svg path:nth-of-type(177){--t:3.0s;--o:-4.5s}
+.inside .kintsugi svg path:nth-of-type(178){--t:3.0s;--o:-4.5s}
+.inside .kintsugi svg path:nth-of-type(179){--t:3.0s;--o:-5.5s}
+.inside .kintsugi svg path:nth-of-type(180){--t:3.0s;--o:-5.5s}

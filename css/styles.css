@@ -493,6 +493,8 @@ main{background:transparent}
 .footer-vault:hover,.footer-vault:focus-visible{border-color:#7A2433;color:var(--dim)}
 .footer-vault.footer-vault-home{border-color:var(--line);color:var(--logo)}
 .footer-vault.footer-vault-home:hover{border-color:var(--logo);color:var(--logo)}
+.footer-vault.footer-inside{border-color:#164047;color:var(--dim)}
+.footer-vault.footer-inside:hover,.footer-vault.footer-inside:focus-visible{border-color:#2C6E78;color:var(--dim)}
 .footer-email{display:inline-flex;align-items:center}
 .motion-toggle{
   display:inline-flex;
