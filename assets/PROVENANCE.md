@@ -2,18 +2,21 @@
 
 ## Fonturi (`assets/fonts/`)
 
-- **Space Grotesk** — 300 și 500, subseturi `latin` și `latin-ext` (WOFF2).
+- **Space Grotesk** — font variabil, acoperă greutățile 300–500, subseturi `latin` și `latin-ext`
+  (WOFF2: `space-grotesk-300-latin.woff2`, `space-grotesk-300-latin-ext.woff2`).
   - Autor: Florian Karsten / The Space Grotesk Project Authors
   - Sursă: <https://github.com/floriankarsten/space-grotesk>
   - Licență: SIL Open Font License 1.1 — text complet în `OFL-SpaceGrotesk.txt`
-- **JetBrains Mono** — 300, 400 și 700, subseturi `latin` și `latin-ext` (WOFF2).
+- **JetBrains Mono** — font variabil, acoperă greutățile 300–700, subseturi `latin` și `latin-ext`
+  (WOFF2: `jetbrains-mono-300-latin.woff2`, `jetbrains-mono-300-latin-ext.woff2`).
   - Autor: JetBrains / The JetBrains Mono Project Authors
   - Sursă: <https://github.com/JetBrains/JetBrainsMono>
   - Licență: SIL Open Font License 1.1 — text complet în `OFL-JetBrainsMono.txt`
 
 Fișierele sunt subseturi WOFF2 găzduite local, fără cereri către Google Fonts sau alte servicii externe.
-Observație: cele trei greutăți JetBrains Mono au în repo același fișier WOFF2 pentru fiecare subset,
-la fel și cele două greutăți Space Grotesk (fonturi variabile salvate sub nume diferite).
+În Phase 4 CSS-ul declara 10 `@font-face`-uri, deși fișierele 300/400/500/700 erau identice byte-cu-byte;
+în Phase 5 copiile duplicate nefolosite au fost eliminate, iar CSS-ul păstrează câte un fișier per
+familie/subset cu `font-weight` interval (300 500 / 300 700). Licențele OFL rămân atașate.
 
 ## Marcă și iconițe (`assets/`)
 

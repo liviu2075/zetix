@@ -85,17 +85,24 @@ const css = read("css/styles.css");
 const assetRefs = [...index.matchAll(/(?:href|src)="((?:assets|css|js)\/[^"]+\.(?:css|js|svg|png|woff2))(?:\?[^"]*)?"/g)].map((m) => m[0]);
 const assetUrls = [...index.matchAll(/(?:href|src)="((?:assets|css|js)\/[^"]+)"/g)].map((m) => m[1]);
 const fontUrls = [...css.matchAll(/url\(([^)]+\.woff2[^)]*)\)/g)].map((m) => m[1]);
+const tokenMatch = index.match(/href="css\/styles\.css\?v=([A-Za-z0-9._-]+)"/);
+const releaseToken = tokenMatch && tokenMatch[1];
+const tokenRe = releaseToken ? new RegExp("[?&]v=" + releaseToken.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?:&|$)") : null;
+check("release version token declared on stylesheet", !!releaseToken, String(releaseToken));
 check("HTML local assets found", assetRefs.length >= 6 && assetUrls.length === assetRefs.length, JSON.stringify(assetUrls));
-check("all HTML local assets carry ?v=phase4", assetUrls.length > 0 && assetUrls.every((u) => /[?&]v=phase4(?:&|$)/.test(u)), JSON.stringify(assetUrls));
-check("all CSS font URLs carry ?v=phase4", fontUrls.length === 4 && fontUrls.every((u) => /[?&]v=phase4(?:&|$)/.test(u)), JSON.stringify(fontUrls));
-check("404 favicon URL carries ?v=phase4", /favicon\.svg\?v=phase4/.test(read("404.html")));
+check("all HTML local assets share release token ?v=" + releaseToken, assetUrls.length > 0 && assetUrls.every((u) => tokenRe && tokenRe.test(u)), JSON.stringify(assetUrls));
+check("all CSS font URLs share release token ?v=" + releaseToken, fontUrls.length === 4 && fontUrls.every((u) => tokenRe && tokenRe.test(u)), JSON.stringify(fontUrls));
+check("404 favicon URL shares release token ?v=" + releaseToken, !!releaseToken && read("404.html").includes("favicon.svg?v=" + releaseToken));
 
 console.log("\n[3] Public boundary and external dependencies");
 const redirects = read("_redirects");
-for (const src of ["/tests/*", "/docs/*", "/README.md", "/PHASE-1-REPORT.md", "/PHASE-2-REPORT.md", "/PHASE-3-REPORT.md", "/PHASE-4-REPORT.md", "/PROJECT-STATUS.md"]) {
+const reportFiles = fs.readdirSync(ROOT).filter((f) => /^PHASE-\d+-REPORT\.md$/.test(f)).sort();
+const devPaths = ["/tests/*", "/docs/*", "/README.md", ...reportFiles.map((f) => "/" + f), "/PROJECT-STATUS.md"];
+check("phase reports discovered dynamically", reportFiles.length >= 1, JSON.stringify(reportFiles));
+for (const src of devPaths) {
   check("_redirects hides development path " + src, new RegExp("^" + src.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s+/\\s+302\\s*$", "m").test(redirects));
 }
-for (const p of ["/tests/*", "/docs/*", "/README.md", "/PHASE-1-REPORT.md", "/PHASE-2-REPORT.md", "/PHASE-3-REPORT.md", "/PHASE-4-REPORT.md", "/PROJECT-STATUS.md"]) {
+for (const p of devPaths) {
   check("_headers adds noindex for " + p, mergedHeadersFor(headers, p)["x-robots-tag"] === "noindex");
 }
 const runtimeApis = ["js/main.js", "js/brief.js", "js/nav.js"].map((p) => read(p)).join("\n");

@@ -525,7 +525,7 @@ with sync_playwright() as p:
           const scope = document.getElementById('b-scope');
           return {
             bg: root('--bg'), tx: root('--tx'), mu: root('--mu'), dim: root('--dim'),
-            logo: root('--logo'), ok: root('--ok'), stub: root('--stub'),
+            logo: root('--logo'), ok: root('--ok'),
             lead: lead.color, mono: mono.color,
             btnColor: btn.color, btnBg: btn.backgroundColor,
             placeholder: getComputedStyle(scope, '::placeholder').color,
@@ -544,7 +544,6 @@ with sync_playwright() as p:
         ("muted --mu / lead", cols["mu"], cols["bg"]),
         ("dim --dim / mono-sub", cols["dim"], cols["bg"]),
         ("gold --logo", cols["logo"], cols["bg"]),
-        ("stub label --stub", cols["stub"], cols["bg"]),
         ("success status", ok_color, cols["bg"]),
         ("error status", err_color, cols["bg"]),
         ("input placeholder", cols["placeholder"], cols["bg"]),

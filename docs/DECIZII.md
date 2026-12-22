@@ -191,6 +191,13 @@ Actualizare: domeniul canonic este exclusiv `https://zetix.dev` (fișierul `CNAM
 - Logo decorativ dreapta: auditul DOM/CSS/SVG nu găsește niciun astfel de element separat (doar logo-ul de navigare din dreapta-sus și butonul Back din stânga-sus; `assets/logo.svg` e nefolosit în pagină). Nu s-a modificat logo-ul de navigare și nu s-a inventat o eliminare; nu există suprapunere de logo decorativ pe mobil.
 - Phase 4 rămâne commit local până la publicarea aprobată; producția curentă e Phase 3 live (`bd0bb37`, `?v=phase2`).
 
+## Phase 5: arhitectură și mentenabilitate
+
+- Fonturi: eliminate cele 6 fișiere WOFF2 duplicate nefolosite din `assets/fonts/` (`jetbrains-mono-400/700-*`, `space-grotesk-500-*`), identice byte-cu-byte cu fișierele `*-300-*` păstrate; `assets/PROVENANCE.md` și README descriu acum corect cele 2 fișiere variabile per familie. `assets/logo.svg` rămâne asset de brand nefolosit în pagină (păstrat).
+- CSS mort eliminat (`--stub`, `.lead + .lead`); tokenul de release urcat la `?v=phase5` în `index.html`, `404.html`, `css/styles.css` (inclusiv font URL-uri). `tests/check-security.js` extrage automat tokenul din HTML și descoperă dinamic `PHASE-*-REPORT.md`, verificând redirect 302 + noindex pentru fiecare; nu mai trebuie editat manual la fiecare fază. `graphify-out/` adăugat în `.gitignore` (rămâne prezent, netracked).
+- Logo decorativ dreapta: nu există un element decorativ separat; identificarea pozitivă este logo-ul principal de navigare `#nv` (fixed dreapta-sus, 148×148 mobil / 150×150 desktop), care se suprapune tranzitoriu peste titluri/paragrafe la scroll. NU se modifică în Phase 5; se recomandă o corecție vizuală separată (safe-area/offset sau stare compactă), fără a elimina logo-ul de navigare.
+- Phase 5 rămâne commit local până la publicarea aprobată; producția curentă e Phase 4 live (`f8a171a`, `?v=phase4`).
+
 ## De făcut (propuneri rămase)
 
 - Indiciu discret că cubul se poate apăsa (pulsație sau „click” după câteva secunde).
