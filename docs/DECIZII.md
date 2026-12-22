@@ -183,6 +183,14 @@ Actualizare: domeniul canonic este exclusiv `https://zetix.dev` (fișierul `CNAM
 - Fără fapte inventate: fără clienți, testimoniale, ratinguri, premii, prețuri, termene, SLA sau garanții. Ideile de caz demonstrativ, prețuri/pachete, testimonial, FAQ, imagine OG și funcții interactive noi rămân amânate și sunt documentate în `PHASE-3-REPORT.md`.
 - Metadata (`description`, OG/Twitter, JSON-LD Organization) și `llms.txt` aliniate la mesajul nou; fără schimbări de CSS/JS, securitate, hosting, DNS, logo sau design.
 
+## Phase 4: performanță și optimizare
+
+- Fonturi: cele 10 blocuri `@font-face` au fost reduse la 4 (JetBrains Mono `font-weight:300 700`, Space Grotesk `300 500`, latin + latin-ext) folosind fișierele existente identice byte-cu-byte. Pagina încarcă acum 2 fișiere WOFF2 latin în loc de 5 duplicate (transfer local 263.079→155.427 B, −40,9%; requests 9→6). `font-display:swap` păstrat; preload-ul de font a fost testat și respins pentru că întârzia FCP/LCP pe slow-4G. Fișierele duplicate 300/400/500/700 rămân nefolosite în `assets/fonts/` (nu se șterg fără confirmare externă).
+- CSS: eliminate selectoarele nefolosite confirmate (`.kicker`, `.grid`, `.card*`, `.badge*`, `.sub-h`); fișierul 22.887→19.231 B raw. Nu s-a atins JS-ul, animația, măsurătorile Proof, navigația sau designul.
+- Cache/release: tokenul local de asset-uri a fost urcat de la `?v=phase2` la `?v=phase4` în `index.html`, `404.html`, `css/styles.css` și `tests/check-security.js`; politica `_headers`/cache rămâne neschimbată. `/PHASE-4-REPORT.md` a fost adăugat doar în lista existentă de noindex/302.
+- Logo decorativ dreapta: auditul DOM/CSS/SVG nu găsește niciun astfel de element separat (doar logo-ul de navigare din dreapta-sus și butonul Back din stânga-sus; `assets/logo.svg` e nefolosit în pagină). Nu s-a modificat logo-ul de navigare și nu s-a inventat o eliminare; nu există suprapunere de logo decorativ pe mobil.
+- Phase 4 rămâne commit local până la publicarea aprobată; producția curentă e Phase 3 live (`bd0bb37`, `?v=phase2`).
+
 ## De făcut (propuneri rămase)
 
 - Indiciu discret că cubul se poate apăsa (pulsație sau „click” după câteva secunde).

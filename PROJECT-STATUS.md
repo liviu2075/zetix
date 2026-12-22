@@ -1,6 +1,6 @@
 # ZETIX — Project Status (Authoritative Handoff)
 
-Last updated: Phase 3 completion (Commercial Story & Messaging).
+Last updated: Phase 4 completion (Performance & Optimization).
 
 ## Current project architecture
 
@@ -18,13 +18,20 @@ Last updated: Phase 3 completion (Commercial Story & Messaging).
   'none'`; HSTS `max-age=31536000`; X-Frame-Options DENY; X-Content-Type-Options nosniff;
   Referrer-Policy strict-origin-when-cross-origin; Permissions-Policy restricted; COOP
   `same-origin`; CORP `same-origin`; `X-Permitted-Cross-Domain-Policies: none`.
-- **Caching/release:** local stylesheet/script/icon/font URLs carry `?v=phase2`; `_headers`
-  asks for `Cache-Control: public, max-age=0, must-revalidate` on HTML/CSS/JS/assets/text
-  metadata; 404 paths keep host `no-store`. Do not remove the version query without replacing
-  the cache-invalidation strategy.
+- **Caching/release:** local stylesheet/script/icon/font URLs now carry `?v=phase4` (bumped from
+  `?v=phase2` for Phase 4 assets); `_headers` asks for `Cache-Control: public, max-age=0,
+  must-revalidate` on HTML/CSS/JS/assets/text metadata; 404 paths keep host `no-store`. Do not
+  remove the version query without replacing the cache-invalidation strategy; bump token on asset
+  changes.
+- **Font loading (Phase 4):** `css/styles.css` declares 4 variable `@font-face` blocks (JetBrains
+  Mono `font-weight:300 700`, Space Grotesk `300 500`; latin + latin-ext) over the existing
+  byte-identical font files; only 2 latin WOFF2 files load on this page instead of 5 duplicate
+  requests. Duplicate weight-named files remain in `assets/fonts/` unused (kept for provenance/
+  rollback); `font-display:swap` retained; no preload (tested, hurt slow-4G FCP/LCP). Unused legacy
+  CSS selectors were removed.
 - **Public boundary:** `_redirects` sends `/tests/*`, `/docs/*`, `/README.md`,
-  `/PHASE-1-REPORT.md`, `/PHASE-2-REPORT.md`, `/PHASE-3-REPORT.md`, `/PROJECT-STATUS.md` with 302
-  to `/`; `_headers` adds `X-Robots-Tag: noindex` for those paths. `llms.txt`, `robots.txt`,
+  `/PHASE-1-REPORT.md`, `/PHASE-2-REPORT.md`, `/PHASE-3-REPORT.md`, `/PHASE-4-REPORT.md`,
+  `/PROJECT-STATUS.md` with 302 to `/`; `_headers` adds `X-Robots-Tag: noindex` for those paths. `llms.txt`, `robots.txt`,
   `sitemap.xml`, `BingSiteAuth.xml`, OFL licenses and `assets/PROVENANCE.md` stay intentionally
   public.
 - **Runtime privacy posture:** no third-party requests, no page-set cookies, no trackers, no
@@ -69,6 +76,17 @@ Last updated: Phase 3 completion (Commercial Story & Messaging).
   - Preserved all Phase 1/2 behavior, security/cache configuration, simulation/privacy wording, logo
     and visual identity. No fabricated clients, testimonials, pricing, ratings or guarantees.
   - Detail: `PHASE-3-REPORT.md`.
+- **Phase 4 — Performance & Optimization: COMPLETE in repository, committed locally; NOT
+  pushed/deployed automatically.**
+  - Consolidated 10 `@font-face` declarations to 4 variable weight-range declarations over the
+    existing byte-identical files → 2 loaded font requests instead of 5 (local transfer
+    263,079 → 155,427 B, −40.9%; 9 → 6 resource entries). Removed confirmed-unused legacy CSS
+    selectors (stylesheet 22,887 → 19,231 B raw). Bumped release token to `?v=phase4`.
+  - No decorative right-side logo element exists in the current DOM/CSS (only main nav logo and
+    Back button; `assets/logo.svg` unreferenced); nothing to remove, no mobile overlap from a
+    decorative logo. Main navigation logo untouched.
+  - No JS/security-policy/hosting changes; only added `/PHASE-4-REPORT.md` to existing public
+    boundary. Detail: `PHASE-4-REPORT.md`.
 - **Earlier repository work (historical docs):** Phase 0 baseline, initial Proof/accessibility,
   motion/reduced-motion hardening, SEO/metadata, static-host security headers, Cloudflare Pages
   release checks, responsive layout/text copy corrections, Brief field removal, yellow tagline,
@@ -76,17 +94,20 @@ Last updated: Phase 3 completion (Commercial Story & Messaging).
 
 ## Current implementation state
 
-- Phase 1 commit `407381b` and Phase 2 commit `90d5c54` are on GitHub `main` and live at
-  https://zetix.dev (Phase 2 publication verified: new headers, redirects and versioned assets
-  active in production). Phase 3 changes are saved and committed locally only; they are **pending
-  the approved deployment workflow** (production still serves Phase 2 copy until pushed/deployed).
-- Tests last run in this Phase 3 state:
+- Phase 1 (`407381b`), Phase 2 (`90d5c54`) and Phase 3 (`bd0bb37`) commits are on GitHub `main`
+  and live at https://zetix.dev (Phase 3 live copy was verified before Phase 4 started). Phase 4
+  changes are saved and committed locally only; they are **pending the approved deployment
+  workflow**.
+- Tests last run in this Phase 4 state:
   - `node tests/run-tests.js` — **79 passed**
   - `node tests/run-phase3-tests.js` — **95 passed**
   - `node tests/run-phase4-tests.js` — **51 passed**
-  - `node tests/check-security.js` — **38 passed**
+  - `node tests/check-security.js` — **40 passed**
   - `tests/measure-phase4-browser.py` — **125 passed** (Playwright Chromium headless)
   - topology fixture vs `tests/fixtures/topology-before.json` — **identical**
+- Phase 4 local before/after performance: resource entries 9→6, total local transfer
+  263,079→155,427 B (−40.9%), fonts 5→2 loaded, CSS 22,887→19,231 B; slow-4G FCP/LCP 592→536 ms,
+  load 1,526→1,192 ms (single-run local Chromium; production not measured post-Phase 4).
 - Local preview: `python3 -m http.server 8000` → `http://localhost:8000/` (also works by
   opening `index.html`; JS mode animates, no-JS fallback shows hero message).
 - `graphify-out/` remains untracked generated tooling output; do not add it to product commits
@@ -123,8 +144,13 @@ Last updated: Phase 3 completion (Commercial Story & Messaging).
 
 ## Outstanding issues / known limitations
 
-- Phase 3 copy/docs are not yet deployed; production still serves Phase 2 content until the
-  approved deployment workflow is run.
+- Phase 4 performance/CSS/token changes are not yet deployed; production still serves Phase 3
+  with `?v=phase2` assets until the approved deployment workflow is run. Additional simplification:
+  duplicate weight-named font files remain unused in repo (no runtime requests) — optional future
+  cleanup after confirming no external references.
+- The requested "large decorative right-side logo" is absent from current source; nothing was
+  removed. If it was expected from another branch/design, reconcile before a future design pass;
+  main navigation logo and Back button were preserved.
 - No verified client case study/testimonial/pricing/turnaround exists; these were deliberately not
   invented. "We answer every brief" and "If something breaks, we fix it" are promises without
   published response/fix times or a formal SLA; maintenance/updates are described "where
@@ -143,4 +169,4 @@ Last updated: Phase 3 completion (Commercial Story & Messaging).
 
 ## Next phase
 
-**Next phase: Phase 4.** Not started. Do not start Phase 4 or later work until instructed.
+**Next phase: Phase 5.** Not started. Do not start Phase 5 or later work until instructed.

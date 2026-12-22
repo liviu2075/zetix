@@ -25,6 +25,7 @@ PROJECT-STATUS.md   starea curentă a proiectului și handoff-ul autoritativ
 PHASE-1-REPORT.md   raportul pentru Phase 1 (funcționalitate și accesibilitate)
 PHASE-2-REPORT.md   raportul pentru Phase 2 (securitate și deployment hardening)
 PHASE-3-REPORT.md   raportul pentru Phase 3 (poveste comercială și mesaje)
+PHASE-4-REPORT.md   raportul pentru Phase 4 (performanță și optimizare)
 tests/              testele Node (fără dependențe) și testele Playwright
 ```
 
@@ -71,9 +72,10 @@ apoi `http://localhost:8000`. Nu există build step; fișierele din rădăcină 
 - Cache: `_headers` cere `Cache-Control: public, max-age=0, must-revalidate` pentru `/`,
   `index.html`, `css/*`, `js/*`, `assets/*` și fișierele text metadata; 404 păstrează `no-store` de la
   host. Toate URL-urile locale de CSS/JS/iconițe/fonturi din HTML și CSS poartă tokenul de release
-  `?v=phase2`, ca o versiune nouă de HTML să nu rămână cu asset-uri vechi din cache (inclusiv când
-  CDN-ul aplică un TTL mai lung). La următoarea schimbare de asset-uri, bump-uiește tokenul.
-  Producția curentă (până la deploy-ul Phase 2) are încă valorile vechi; vezi `PHASE-2-REPORT.md`.
+  `?v=phase4` (urcat de la `?v=phase2` în Phase 4), ca o versiune nouă de HTML să nu rămână cu
+  asset-uri vechi din cache (inclusiv când CDN-ul aplică un TTL mai lung). La următoarea schimbare
+  de asset-uri, bump-uiește tokenul. Producția live curentă e Phase 3 (`?v=phase2`) până la
+  publicarea Phase 4; vezi `PHASE-4-REPORT.md`.
 
 ### Ce rămâne de verificat manual în Cloudflare
 
@@ -88,7 +90,7 @@ email. `README`-ul nu poate dovedi singur aceste setări.
 node tests/run-tests.js            # 79 teste
 node tests/run-phase3-tests.js     # 95 teste
 node tests/run-phase4-tests.js     # 51 teste
-node tests/check-security.js       # 38 verificări de configurare securitate/cache/public boundary
+node tests/check-security.js       # 40 verificări de configurare securitate/cache/public boundary
 python3 tests/measure-phase4-browser.py   # 125 verificări Chromium headless (necesită Playwright)
 ```
 
