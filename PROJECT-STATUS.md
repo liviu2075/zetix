@@ -1,7 +1,8 @@
 # ZETIX — Project Status (Authoritative Handoff)
 
-Last updated: Phase 7 local completion (Final Polish & Future Opportunities) — pending final
-end-to-end audit and production publication.
+Last updated: Final end-to-end audit (Phases 1–7) completed locally — **ready for final
+publication**; production is still Phase 6 (`ae96166`) and is not claimed complete until the
+final commit is deployed.
 
 ## Current project architecture
 
@@ -127,6 +128,15 @@ end-to-end audit and production publication.
     added `/PHASE-7-REPORT.md` to existing noindex/302 boundary.
   - No JS/CSS behavior changes, no token bump, no speculative features/sections/promises.
   - Detail: `PHASE-7-REPORT.md` (includes prioritized future opportunities table).
+- **Final end-to-end audit (Phases 1–7): COMPLETE locally; no blocking defects found.**
+  - Re-ran all suites fresh: 79 / 95 / 51 / 48 / 124 pass (security test then 50 after adding
+    `FINAL-AUDIT-REPORT.md` to the existing noindex/302 boundary); topology fixture identical.
+  - Local vs production comparison: app CSS/JS hashes identical; Phase 7 404 style/CSP hash,
+    PHASE-7 boundary and docs are local-only pending publication. Responsive matrix 320–1440 +
+    landscape passes with zero overflow/overlap; live Phase 6 headers/assets/nav verified;
+    external links checked (SecurityHeaders 403 anti-bot on curl).
+  - No application code/design changes were needed; audit documentation only.
+  - Detail: `FINAL-AUDIT-REPORT.md`.
 - **Earlier repository work (historical docs):** Phase 0 baseline, initial Proof/accessibility,
   motion/reduced-motion hardening, SEO/metadata, static-host security headers, Cloudflare Pages
   release checks, responsive layout/text copy corrections, Brief field removal, yellow tagline,
@@ -143,9 +153,11 @@ end-to-end audit and production publication.
   - `node tests/run-tests.js` — **79 passed**
   - `node tests/run-phase3-tests.js` — **95 passed**
   - `node tests/run-phase4-tests.js` — **51 passed**
-  - `node tests/check-security.js` — **48 passed**
+  - `node tests/check-security.js` — **50 passed** (after adding final-audit report boundary check)
   - `tests/measure-phase4-browser.py` — **124 passed** (Playwright Chromium headless)
   - topology fixture vs `tests/fixtures/topology-before.json` — **identical**
+  - final audit re-run (same working tree): all above results reproduced; responsive matrix
+    320×640..1440×900 + 568×320 passed; `git diff --check` clean.
 - Phase 6/7 responsive matrix at 320×640, 360×800, 390×664, 768×1024, 1024×768, 1440×900, 568×320:
   no horizontal overflow, 0 nav/text overlaps, nav box 54×238 with five 44×44 targets, no console
   errors. Mobile page height increases due reserved gutter (390×664: 8454→8901px). Phase 4
@@ -186,10 +198,11 @@ end-to-end audit and production publication.
 
 ## Outstanding issues / known limitations
 
-- Phase 7 changes (404 palette/focus polish + CSP hash + docs) are local only; production still
-  serves Phase 6 (`ae96166`, `?v=phase6`) until the separate final end-to-end audit and approved
-  deployment. The project is **not** claimed production-complete until that final audit and
-  publication finish.
+- Final audit completed locally; Phase 7 + final-audit docs are still local only. Production
+  serves Phase 6 (`ae96166`, `?v=phase6`). **Ready for final publication**: push the final-audit
+  commit to `main` via the existing Cloudflare Pages workflow, then verify live 404 palette/CSP
+  hash `g91dDv…`, `PHASE-7-REPORT.md` 302/noindex, and the deployed commit hash. The project is
+  **not** claimed production-complete until that deploy verification finishes.
 - Reserving the nav gutter narrows mobile content (390px main content width −52px; page height
   increases). This is intentional to prevent the fixed nav covering content; a collapsible or
   in-flow nav could avoid the gutter in a future design pass.
@@ -218,6 +231,7 @@ end-to-end audit and production publication.
 
 ## Next step
 
-**Final comprehensive end-to-end audit of all seven phases, followed by approved production
-publication.** Phase 7 is the last planned implementation phase; do not start further development
-phases or deploy automatically.
+**Final production publication.** Push the final-audit commit (includes Phase 7) to `main`,
+confirm the existing Cloudflare Pages deployment, and verify live 404/CSP/Phase-7 boundary and
+deployed commit hash. Do not start another development phase or deploy without human approval.
+Project is not production-complete until that post-deploy verification finishes.

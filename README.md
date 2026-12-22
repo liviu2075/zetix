@@ -29,6 +29,7 @@ PHASE-4-REPORT.md   raportul pentru Phase 4 (performanță și optimizare)
 PHASE-5-REPORT.md   raportul pentru Phase 5 (arhitectură și mentenabilitate)
 PHASE-6-REPORT.md   raportul pentru Phase 6 (design responsive și accesibilitate)
 PHASE-7-REPORT.md   raportul pentru Phase 7 (polish final și oportunități viitoare)
+FINAL-AUDIT-REPORT.md auditul final end-to-end al tuturor fazelor 1–7
 tests/              testele Node (fără dependențe) și testele Playwright
 ```
 
@@ -95,7 +96,7 @@ email. `README`-ul nu poate dovedi singur aceste setări.
 node tests/run-tests.js            # 79 teste
 node tests/run-phase3-tests.js     # 95 teste
 node tests/run-phase4-tests.js     # 51 teste
-node tests/check-security.js       # 48 verificări de configurare securitate/cache/public boundary
+node tests/check-security.js       # 50 verificări de configurare securitate/cache/public boundary
 python3 tests/measure-phase4-browser.py   # 124 verificări Chromium headless (necesită Playwright)
 ```
 

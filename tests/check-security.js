@@ -97,7 +97,7 @@ check("404 favicon URL shares release token ?v=" + releaseToken, !!releaseToken 
 console.log("\n[3] Public boundary and external dependencies");
 const redirects = read("_redirects");
 const reportFiles = fs.readdirSync(ROOT).filter((f) => /^PHASE-\d+-REPORT\.md$/.test(f)).sort();
-const devPaths = ["/tests/*", "/docs/*", "/README.md", ...reportFiles.map((f) => "/" + f), "/PROJECT-STATUS.md"];
+const devPaths = ["/tests/*", "/docs/*", "/README.md", ...reportFiles.map((f) => "/" + f), "/PROJECT-STATUS.md", "/FINAL-AUDIT-REPORT.md"];
 check("phase reports discovered dynamically", reportFiles.length >= 1, JSON.stringify(reportFiles));
 for (const src of devPaths) {
   check("_redirects hides development path " + src, new RegExp("^" + src.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s+/\\s+302\\s*$", "m").test(redirects));
