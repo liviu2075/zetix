@@ -231,7 +231,7 @@ main{
 .wrap{
   max-width:1240px;
   margin:0 auto;
-  padding:88px 24px;
+  padding:44px 24px;
 }
 .sec{
   border-bottom:1px solid var(--line);
