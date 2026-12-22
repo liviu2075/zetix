@@ -491,9 +491,9 @@ main{background:transparent}
   transition:border-color .2s,color .2s;
 }
 .footer-vault:hover,.footer-vault:focus-visible{border-color:#7A2433;color:var(--dim)}
-.footer-vault.footer-vault-home{border-color:var(--logo);color:var(--tx)}
+.footer-vault.footer-vault-home{border-color:var(--line);color:var(--logo)}
 .footer-vault.footer-vault-home:hover,
-.footer-vault.footer-vault-home:focus-visible{border-color:var(--logo);color:var(--tx)}
+.footer-vault.footer-vault-home:focus-visible{border-color:var(--logo);color:var(--logo)}
 .footer-email{display:inline-flex;align-items:center}
 .motion-toggle{
   display:inline-flex;
