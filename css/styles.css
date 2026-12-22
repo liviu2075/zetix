@@ -183,11 +183,27 @@ button{font-family:inherit}
   font-size:var(--type-display);
   line-height:1.15;
 }
-#h2 b,#h2 i{opacity:0;transition:opacity .5s}
-.live #h2 b{opacity:1;transition:opacity 2.4s ease}
-.go #h2 i{opacity:1;transition:opacity 2.4s ease}
+html.js #h2 b,html.js #h2 i{opacity:0}
+html.js .live #h2 b{opacity:1;transition:opacity 2.4s ease}
+html.js .go #h2 i{opacity:1;transition:opacity 2.4s ease}
 #h2 b{display:block;white-space:nowrap;font-weight:300;font-size:calc(var(--type-display) / var(--k,1));color:var(--tx)}
 #h2 i{display:block;white-space:nowrap;font-style:normal;font-weight:300;font-size:var(--type-body);color:var(--mu);margin-top:14px}
+/* Progressive enhancement: without successful main.js initialization the hero
+   message is visible in normal flow; the animated absolute stage only takes over
+   once main.js adds .js to <html>. */
+html:not(.js) #st{
+  position:relative;left:auto;top:auto;width:100%;height:100%;
+  transform:none;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;gap:16px;padding:72px 24px 88px;text-align:center;
+  box-sizing:border-box;
+}
+html:not(.js) #cv,html:not(.js) #halo-spiky,html:not(.js) #dm,html:not(.js) #stars,html:not(.js) #hit,html:not(.js) #vb{display:none}
+html:not(.js) #tg{position:static;font-size:var(--type-display);line-height:1.15;opacity:1}
+html:not(.js) #hh{width:100%}
+html:not(.js) #h2{position:static;font-size:var(--type-display)}
+html:not(.js) #h2 b,html:not(.js) #h2 i{white-space:normal;opacity:1;transition:none}
+html:not(.js) #h2 b{font-size:var(--type-display)}
+html:not(.js) #h2 i{font-size:var(--type-body);margin-top:12px}
 #vb{pointer-events:none}
 .v{
   position:absolute;
@@ -548,7 +564,7 @@ main{background:transparent}
   border-radius:4px;
   line-height:0;
 }
-.nv-in{--w:76px;position:relative;width:var(--w);height:var(--w)}
+.nv-in{--w:136px;position:relative;width:var(--w);height:var(--w)}
 .nv-in svg{display:block;width:100%;height:100%;overflow:visible}
 .nv-c{position:absolute;top:-12px;bottom:-20px;left:calc(4.5% + var(--c) * 18.18%);width:18.18%;-webkit-tap-highlight-color:transparent;border-radius:2px}
 .nv-c[href="#what"]{left:-14px;width:calc(4.5% + 18.18% + 14px)}
@@ -602,7 +618,6 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
 @media (max-width:720px){
   .nv{top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px)}
-  .nv-in{--w:52px}
   .nv-box{background:rgba(7,9,12,.9);padding:5px}
   .nv-l{font-size:11px}
   #bk{left:calc(env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 12px)}

@@ -20,6 +20,8 @@ sitemap.xml         o singură intrare: https://zetix.dev/
 BingSiteAuth.xml    verificarea Bing Webmaster
 docs/DECIZII.md     ce s-a decis și ce trebuie păstrat între versiuni
 docs/BASELINE.md    raportul de referință Phase 0
+PROJECT-STATUS.md   starea curentă a proiectului și handoff-ul autoritativ
+PHASE-1-REPORT.md   raportul pentru Phase 1 (funcționalitate și accesibilitate)
 tests/              testele Node (fără dependențe) și testele Playwright
 ```
 
@@ -81,8 +83,8 @@ email. `README`-ul nu poate dovedi singur aceste setări.
 ```
 node tests/run-tests.js            # 79 teste
 node tests/run-phase3-tests.js     # 95 teste
-node tests/run-phase4-tests.js     # 50 teste
-python3 tests/measure-phase4-browser.py   # 109 verificări Chromium headless (necesită Playwright)
+node tests/run-phase4-tests.js     # 51 teste
+python3 tests/measure-phase4-browser.py   # 125 verificări Chromium headless (necesită Playwright)
 ```
 
 `tests/measure-phase3-browser.py` este un instrument de măsurare în Firefox headless, nu un test

@@ -157,6 +157,30 @@ with sync_playwright() as p:
     check("motion control hidden in markup/without JS and not rendered", r["hiddenAttr"] and r["display"] == "none", r)
     check("motion control markup has type=button + hidden", 'id="motion-toggle"' in raw and 'type="button"' in raw and 'hidden' in raw, r)
     check("brief form uses novalidate custom validation", r["novalidate"])
+    hero = pg.evaluate(
+        """() => {
+          const vis = e => { const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.95 &&
+              r.width > 0 && r.height > 0 && r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1; };
+          const tg = document.getElementById('tg'), b = document.querySelector('#h2 b'), i = document.querySelector('#h2 i');
+          const hit = document.getElementById('hit');
+          return {js: document.documentElement.classList.contains('js'),
+            tg: vis(tg), b: vis(b), i: vis(i),
+            text: [tg.innerText, b.innerText, i.innerText].join(' ').replace(/\\s+/g, ' ').trim(),
+            hitHidden: getComputedStyle(hit).display === 'none'};
+        }"""
+    )
+    check("no-JS hero: essential message visible in initial HTML without animation",
+          not hero["js"] and hero["tg"] and hero["b"] and hero["i"] and "You get the simple part." in hero["text"] and "We carry the complexity." in hero["text"] and hero["hitHidden"], hero)
+    proof_text = pg.evaluate("document.body.innerText")
+    check("proof copy distinguishes simulation, limits browser readings and points to Verify",
+          "generated illustration, not real infrastructure" in proof_text and
+          "decorative simulation" in proof_text and
+          "not describe real servers, traffic or infrastructure" in proof_text and
+          "Browser caching, extensions or blocked requests can affect what is reported." in proof_text and
+          "Verify links below perform additional independent tests" in proof_text, proof_text[proof_text.find("Don’t take"):][:500])
+    check("privacy wording is qualified to the page and verified scope",
+          "no cookies set by this page" in proof_text and "no trackers or analytics in the page" in proof_text and "no application backend" in proof_text, proof_text[-300:])
     pg.context.close()
 
     pg = new_page(browser, 390, 664, reduce="reduce")
@@ -175,6 +199,12 @@ with sync_playwright() as p:
     )
     check("nav SVG: 14 outline cells all 22x22", nav["oCount"] == 14 and all(c == {"w": "22", "h": "22"} for c in nav["cells"]), nav["cells"][:2])
     check("nav SVG: 11 filled cells remain 23x23", nav["fCount"] == 11 and all(c == {"w": "23", "h": "23"} for c in nav["fCells"]))
+    mapping = pg.evaluate(
+        """() => ({sections: [...document.querySelectorAll('main > section[id]')].map(s => '#' + s.id),
+                    links: [...document.querySelectorAll('.nv-c')].map(a => a.getAttribute('href'))})"""
+    )
+    check("all five main sections map to the five nav columns in page order",
+          mapping["sections"] == ["#what", "#steps", "#proof", "#verify", "#brief"] and mapping["links"] == mapping["sections"], mapping)
     check("no page/console errors on load", not pg._errs, pg._errs)
     pg.context.close()
 
@@ -183,6 +213,7 @@ with sync_playwright() as p:
     pg = new_page(browser, 1024, 768, reduce="no-preference")
     st = motion_state(pg)
     check("default load: control visible, Pause motion, data-motion=running", not st["hidden"] and st["label"] == "Pause motion" and st["dm"] == "running", st)
+    check("default load: main.js marks the animated stage only after initialization", pg.evaluate("document.documentElement.classList.contains('js') && parseFloat(getComputedStyle(document.querySelector('#h2 b')).opacity) < 0.05"))
     check("default load: background canvas animates", canvas_changes(pg, "#cb"))
     pg.click("#motion-toggle")
     pg.wait_for_timeout(120)
@@ -276,6 +307,11 @@ with sync_playwright() as p:
     check("reduced load: Resume motion, paused, telemetry names reduced motion",
           st["label"] == "Resume motion" and st["dm"] == "paused" and st["trm"] == "on" and st["fps"] == "static" and "off" in r["sub"] and "reduced motion" in r["fpsSub"], (st, r))
     check("reduced load: background canvas static", not canvas_changes(pg, "#cb"))
+    net = pg.evaluate(
+        """() => { document.getElementById('t-btn-network').click(); return document.getElementById('t-result').textContent; }"""
+    )
+    check("network test labels generated values as simulated, not real infrastructure",
+          "Simulated network illustration" in net and "not real infrastructure" in net and "5 blocked" in net and "0 signals moving" in net, net)
     pg.click("#hit")
     pg.wait_for_timeout(120)
     r = pg.evaluate(
@@ -385,6 +421,55 @@ with sync_playwright() as p:
     check("Enter on nav column navigates and sets aria-current", r["hash"] == "#proof" and r["cur"] == "#proof", r)
     check("no console/page errors in keyboard flow", not pg._errs, pg._errs)
     pg.context.close()
+
+    for w, h in [(1440, 900), (390, 664)]:
+        pg = new_page(browser, w, h, reduce="reduce")
+        pg.evaluate("window.scrollTo(0, document.getElementById('what').getBoundingClientRect().top + window.scrollY)")
+        pg.wait_for_timeout(120)
+        dests = ["#what", "#steps", "#proof", "#verify", "#brief"]
+        seen = []
+        for href in dests:
+            pg.click(f'.nv-c[href="{href}"]')
+            pg.wait_for_timeout(120)
+            seen.append(pg.evaluate(
+                """() => { const c = document.querySelector('.nv-c[aria-current="location"]'); return {hash: location.hash, cur: c && c.getAttribute('href'), shown: document.getElementById('nv').classList.contains('show')}; }"""
+            ))
+        check(f"nav reaches all five main sections in order at {w}x{h}",
+              all(seen[i]["hash"] == dests[i] and seen[i]["cur"] == dests[i] and seen[i]["shown"] for i in range(5)), seen)
+        pg.context.close()
+
+    for w, h in [(1440, 900), (390, 664)]:
+        pg = new_page(browser, w, h, reduce="reduce")
+        pg.evaluate("document.getElementById('verify').scrollIntoView()")
+        pg.wait_for_timeout(150)
+        r = pg.evaluate(
+            """() => { const c = document.querySelector('.nv-c[aria-current="location"]'); return {cur: c && c.getAttribute('href')}; }"""
+        )
+        check(f"verify section is active when reached at {w}x{h}", r["cur"] == "#verify", r)
+        pg.context.close()
+
+    for w, h in [(1440, 900), (1440, 1300), (390, 664)]:
+        pg = new_page(browser, w, h, reduce="reduce")
+        pg.evaluate("window.scrollTo(0, document.getElementById('what').getBoundingClientRect().top + window.scrollY)")
+        pg.wait_for_timeout(120)
+        pg.click('.nv-c[href="#verify"]')
+        pg.wait_for_timeout(120)
+        r = pg.evaluate(
+            """() => { const c = document.querySelector('.nv-c[aria-current="location"]'); return {hash: location.hash, cur: c && c.getAttribute('href')}; }"""
+        )
+        check(f"clicking Verify highlights Verify at {w}x{h}", r["hash"] == "#verify" and r["cur"] == "#verify", r)
+        pg.context.close()
+
+    for w, h in [(1440, 900), (1440, 1300), (390, 664)]:
+        pg = new_page(browser, w, h, reduce="reduce")
+        pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        pg.wait_for_timeout(150)
+        r = pg.evaluate(
+            """() => { const c = document.querySelector('.nv-c[aria-current="location"]'); return {cur: c && c.getAttribute('href'), detail: Boolean(document.getElementById('brief'))}; }"""
+        )
+        check(f"page end on tall/narrow viewport activates Brief below Verify at {w}x{h}",
+              r["cur"] == "#brief" and r["detail"], r)
+        pg.context.close()
 
     # ----------------------------------------------------- accessibility tree
     print("\n[4] Accessibility tree and live regions")
@@ -643,8 +728,8 @@ with sync_playwright() as p:
             geometry_issues.append((w, h, "nav svg cells not equal squares", p0["square"]))
         if min(p0["colHeights"]) < 44:
             geometry_issues.append((w, h, "nav column target height", p0["colHeights"]))
-        if any(cw <= 0 for cw in p0["colWidths"]):
-            geometry_issues.append((w, h, "nav column zero width", p0["colWidths"]))
+        if min(p0["colWidths"]) < 24:
+            geometry_issues.append((w, h, "nav column target width < 24px", p0["colWidths"]))
         if p0["navShow"]:
             geometry_issues.append((w, h, "nav visible while hero covers probe", p0["navShow"]))
         if p0["motionHits"]:

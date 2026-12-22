@@ -144,8 +144,14 @@ console.log("\n[5] Transport and phase text still reflect reduced state");
     const before = outEl.textContent;
     h.fireEl("t-btn-network", "click", {});
     const out = outEl.textContent;
-    return out !== before && /5 blocked, drawn static/.test(out) && /0 signals moving/.test(out);
+    return out !== before && /Simulated network illustration/.test(out) && /not real infrastructure/.test(out) && /5 blocked, drawn static/.test(out) && /0 signals moving/.test(out);
   })(), h.docEls["t-result"].textContent);
+  check("running network test also labels values as simulated", (function () {
+    const h2 = loadMain({ w: 1440, h: 900, seed: 207 });
+    h2.fireEl("t-btn-network", "click", {});
+    const out = h2.docEls["t-result"].textContent;
+    return /Simulated network illustration/.test(out) && /not real infrastructure/.test(out) && /animated signals/.test(out);
+  })());
 }
 
 /* ---------- Brief form: fake DOM around the real js/brief.js ---------- */

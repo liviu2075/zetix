@@ -11,7 +11,7 @@ zetix is a studio for websites and apps. Every project moves through the same fi
 
 ## Verification
 
-- [Proof](https://zetix.dev/#proof): live measurements read by the visitor's own browser on each visit (load timing, page weight, request counts, third-party requests, frame rate) and buttons that re-run them. The page sets no cookies, runs no trackers or analytics, and makes no third-party requests; the host serves static files only, with no application server or database.
+- [Proof](https://zetix.dev/#proof): live measurements read by the visitor's own browser on each visit (load timing, page weight, request counts, third-party requests, frame rate) and buttons that re-run them. The animated blue network is a generated simulation, not real infrastructure; its nodes, signals, connections and red X markers are decorative. The page sets no cookies, contains no trackers or analytics, and makes no third-party requests; browser-side readings can be affected by caching, extensions or blocked requests, and the host serves static files only, with no application server or database.
 - [Verify](https://zetix.dev/#verify): links to independent scanners that test the live site: SecurityHeaders, SSL Labs, PageSpeed Insights and MDN Observatory.
 
 ## Contact

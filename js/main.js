@@ -1012,8 +1012,8 @@ if($("t-btn-measure"))$("t-btn-measure").addEventListener("click",function(){
 });
 if($("t-btn-network"))$("t-btn-network").addEventListener("click",function(){
   var breaks=BE.filter(function(e){return e.st===ST_BLOCKED}).length;
-  if(reduce)tOut(BN.length+" background nodes · "+BE.length+" connections · "+breaks+" blocked, drawn static (the red × on the map) · 0 signals moving: reduced motion or the Pause motion control turns the traffic off. This is the blue network behind the page right now.");
-  else tOut(BN.length+" background nodes · "+BE.length+" connections · "+breaks+" blocked right now (the red × on the map) · "+NS+" signals moving between nodes. This is the blue network behind the page right now.");
+  if(reduce)tOut("Simulated network illustration: "+BN.length+" generated nodes · "+BE.length+" connections · "+breaks+" blocked, drawn static (the red × on the map) · 0 signals moving: reduced motion or the Pause motion control turns the traffic off. Generated in this browser for the animation; not real infrastructure or network measurements.");
+  else tOut("Simulated network illustration: "+BN.length+" generated nodes · "+BE.length+" connections · "+breaks+" blocked right now (the red × on the map) · "+NS+" animated signals moving between nodes. Generated in this browser for the animation; not real infrastructure or network measurements.");
 });
 if($("t-btn-third"))$("t-btn-third").addEventListener("click",function(){
   var res=(performance.getEntriesByType&&performance.getEntriesByType("resource"))||[];
@@ -1053,4 +1053,7 @@ syncMotionControl();
 updateTelemetry();
 startTelemetry();
 startLoop();
+/* Add .js only after initialization succeeds; if this script fails to load or
+   throws earlier, the CSS fallback keeps the hero message visible. */
+document.documentElement.classList.add("js");
 })();

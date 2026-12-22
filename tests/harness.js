@@ -354,6 +354,12 @@ globalThis.__X = {
     documentElement: {
       scrollHeight: cfg.scrollHeight || 3000,
       _attrs: {},
+      classList: {
+        _s: new Set(),
+        add(...c) { c.forEach((x) => this._s.add(x)); },
+        remove(...c) { c.forEach((x) => this._s.delete(x)); },
+        contains(c) { return this._s.has(c); }
+      },
       setAttribute(k, v) { this._attrs[k] = String(v); },
       getAttribute(k) { return Object.prototype.hasOwnProperty.call(this._attrs, k) ? this._attrs[k] : null; }
     },
