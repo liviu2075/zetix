@@ -572,16 +572,16 @@ function renderBackground(now,dt){
       var n=BN[ni],al=(reduce?.75:.5+.35*Math.sin(t*1.3+ni*2.1))*bgBase;
       bx.globalAlpha=al*(n.tier===2?1:n.tier===1?.85:.62)*n.br;bx.beginPath();bx.arc(p[0],p[1],n.r,0,6.283);bx.fill();
     }
-    /* Blocked connections: large red X on the connection's midpoint */
+    /* Blocked connections: red X on the connection's midpoint */
     for(var xi=0;xi<XL.length;xi++){
       var xe=XL[xi],ek=xe.k;
       if(xe.st===ST_OPEN||xe.sm)continue;
       var xa=P[xe.a],xb=P[xe.b];
       if((xa[0]<vx0&&xb[0]<vx0)||(xa[0]>vx1&&xb[0]>vx1)||(xa[1]<vy0&&xb[1]<vy0)||(xa[1]>vy1&&xb[1]>vy1))continue;
       var mx2=EGMX[ek],my2=EGMY[ek];
-      bx.globalAlpha=xe.ba*.6;bx.fillStyle="#07090c";bx.beginPath();bx.arc(mx2,my2,11,0,6.283);bx.fill();
-      bx.globalAlpha=xe.ba;bx.strokeStyle="#ff4545";bx.lineWidth=2.4;
-      bx.beginPath();bx.moveTo(mx2-8,my2-8);bx.lineTo(mx2+8,my2+8);bx.moveTo(mx2-8,my2+8);bx.lineTo(mx2+8,my2-8);bx.stroke();
+      bx.globalAlpha=xe.ba*.6;bx.fillStyle="#07090c";bx.beginPath();bx.arc(mx2,my2,7,0,6.283);bx.fill();
+      bx.globalAlpha=xe.ba;bx.strokeStyle="#ff4545";bx.lineWidth=1.8;
+      bx.beginPath();bx.moveTo(mx2-5,my2-5);bx.lineTo(mx2+5,my2+5);bx.moveTo(mx2-5,my2+5);bx.lineTo(mx2+5,my2-5);bx.stroke();
     }
     bx.fillStyle="#7fa0c4";
     /* Labels: one pass per level (micro level skipped on narrow screens). */

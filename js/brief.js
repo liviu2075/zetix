@@ -5,17 +5,17 @@
 "use strict";
 var MAIL="hello@zetix.dev",HOST="zetix.dev",MAX_URL=1900;
 var $=function(i){return document.getElementById(i)},
-    form=$("brief-form"),scope=$("b-scope"),notes=$("b-notes"),ref=$("b-ref"),
+    form=$("brief-form"),scope=$("b-scope"),notes=$("b-notes"),
     status=$("b-status"),copyBtn=$("b-copy"),manual=$("b-manual"),manualText=$("b-manual-text");
-if(!form||!scope||!notes||!ref||!status||!copyBtn||!manual||!manualText)return;
+if(!form||!scope||!notes||!status||!copyBtn||!manual||!manualText)return;
 
 function say(msg,kind){
   status.textContent=msg;
   status.className="status-msg"+(kind?" "+kind:"");
 }
 function briefText(){
-  var n=notes.value.trim(),r=ref.value.trim();
-  return "zetix brief\nscope: "+scope.value.trim()+"\nconstraints: "+(n||"(none)")+(r?"\nsent by: "+r:"")+"\nfrom: "+HOST;
+  var n=notes.value.trim();
+  return "zetix brief\nscope: "+scope.value.trim()+"\nconstraints: "+(n||"(none)")+"\nfrom: "+HOST;
 }
 /* The scope is required and spaces alone do not count. Fields are never cleared or edited. */
 function scopeOk(){
@@ -45,7 +45,7 @@ function openMail(url){
   document.body.removeChild(a);
 }
 
-[scope,notes,ref].forEach(function(f){
+[scope,notes].forEach(function(f){
   f.addEventListener("input",function(){
     if(f===scope){scope.setCustomValidity("");scope.removeAttribute("aria-invalid")}
     if(!manual.hidden&&scope.value.trim())manualText.value=briefText();

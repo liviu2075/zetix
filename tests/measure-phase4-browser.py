@@ -359,7 +359,7 @@ with sync_playwright() as p:
     pg.keyboard.press("Tab")
     check("Tab moves to next form field", pg.evaluate("document.activeElement.id === 'b-notes'"))
 
-    pg.wait_for_timeout(500)
+    pg.wait_for_timeout(1200)
     nav = pg.evaluate(
         """() => {
           const n = document.getElementById('nv');
@@ -408,7 +408,7 @@ with sync_playwright() as p:
     check("AX: exactly one h1 heading", sum(1 for n in headings if n["props"].get("level") == 1) == 1, [(n["name"], n["props"].get("level")) for n in headings[:8]])
     fields = [n for n in nodes if n["role"] == "textbox"]
     field_names = [n["name"].lower() for n in fields]
-    check("AX: three form fields labelled", len(fields) == 3 and all(any(frag in nm for nm in field_names) for frag in ["what needs to exist", "when, and anything", "who sent you"]), field_names)
+    check("AX: two form fields labelled and removed field absent", len(fields) == 2 and all(any(frag in nm for nm in field_names) for frag in ["what needs to exist", "when, and anything"]) and not any("who sent you" in nm for nm in field_names), field_names)
     interactive = [n for n in nodes if n["role"] in ("button", "link", "textbox")]
     check("AX: every interactive control has an accessible name", all(n["name"].strip() for n in interactive), [(n["role"], n["name"]) for n in interactive if not n["name"].strip()])
     pg.click("#hit")
@@ -511,19 +511,18 @@ with sync_playwright() as p:
     pg.fill("#b-scope", "a website for my clinic")
     r = pg.evaluate("() => ({inv: document.getElementById('b-scope').getAttribute('aria-invalid'), valid: document.getElementById('b-scope').validationMessage})")
     check("typing clears aria-invalid and custom validity", r["inv"] is None and r["valid"] == "", r)
-    pg.fill("#b-ref", "Dr. Pop")
     pg.click("#brief-form button[type=submit]")
     pg.wait_for_timeout(60)
     r = pg.evaluate(
         """() => ({status: document.getElementById('b-status').textContent, cls: document.getElementById('b-status').className,
           anchors: window.__anchors.slice(), scope: document.getElementById('b-scope').value,
-          notes: document.getElementById('b-notes').value, ref: document.getElementById('b-ref').value})"""
+          notes: document.getElementById('b-notes').value, refGone: document.getElementById('b-ref') === null})"""
     )
     href = r["anchors"][0] if r["anchors"] else ""
     check("valid submit: opens mailto draft and says nothing was sent", len(r["anchors"]) == 1 and href.startswith("mailto:hello@zetix.dev?subject=") and "Nothing has been sent" in r["status"] and "Your mail app should open" in r["status"] and "err" not in r["cls"], (len(r["anchors"]), r["status"]))
-    check("valid submit: exact encoded scope/notes/ref body and values preserved",
-          "scope%3A%20a%20website%20for%20my%20clinic" in href and "constraints%3A%20my%20notes" in href and "sent%20by%3A%20Dr.%20Pop" in href and
-          r["scope"] == "a website for my clinic" and r["notes"] == "my notes" and r["ref"] == "Dr. Pop", href)
+    check("valid submit: exact encoded scope/notes body and values preserved; removed field absent",
+          "scope%3A%20a%20website%20for%20my%20clinic" in href and "constraints%3A%20my%20notes" in href and "sent%20by" not in href and
+          r["scope"] == "a website for my clinic" and r["notes"] == "my notes" and r["refGone"] is True, href)
     pg.fill("#b-scope", "x" * 1500)
     pg.fill("#b-notes", "y" * 800)
     pg.click("#brief-form button[type=submit]")
@@ -541,7 +540,6 @@ with sync_playwright() as p:
     check("editing fields refreshes visible manual copy", "short edit" in v and "x" * 100 in v)
     pg.fill("#b-scope", "an app for my team")
     pg.fill("#b-notes", "next month")
-    pg.fill("#b-ref", "")
     pg.click("#b-copy")
     pg.wait_for_timeout(80)
     r = pg.evaluate(

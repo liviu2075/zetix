@@ -247,9 +247,9 @@ h2{
   font-size:var(--type-display);
   line-height:1.15;
 }
+.tag-accent{color:var(--logo)}
 .lead{
   margin:0 0 36px;
-  max-width:68ch;
   color:var(--mu);
   font-size:var(--type-body);
   line-height:1.6;
@@ -351,11 +351,10 @@ h2{
   border:1px solid var(--line);
   padding:28px;
   border-radius:4px;
-  max-width:680px;
 }
 .brief-row{
   display:grid;
-  grid-template-columns:1fr;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
   gap:14px;
   margin-bottom:16px;
 }
@@ -434,8 +433,6 @@ footer{
 /* ---- v21: populated content ---- */
 main{background:transparent}
 .kicker{text-transform:none;letter-spacing:.02em;color:var(--logo)}
-.wrap h2{max-width:22ch}
-.wrap.narrow h2{max-width:none}
 .lead + .lead{margin-top:-18px}
 
 .trio{
@@ -446,7 +443,7 @@ main{background:transparent}
 }
 .trio > div{border-top:1px solid var(--line);padding-top:18px}
 .trio h3{margin:0 0 10px;font-size:20px;font-weight:500}
-.trio p{margin:0;font-size:15.5px;line-height:1.6;color:var(--mu);max-width:36ch}
+.trio p{margin:0;font-size:15.5px;line-height:1.6;color:var(--mu)}
 
 .steps-head{margin-bottom:24px}
 .ch{
@@ -473,9 +470,9 @@ main{background:transparent}
 .bitcol .bits i.on{background:var(--logo);border-color:var(--logo);box-shadow:0 0 10px -2px var(--glow)}
 .bitcol code{font:400 12px 'JetBrains Mono',monospace;color:var(--dim);letter-spacing:.08em}
 .ch-body h3{margin:0 0 6px;font-size:var(--type-display);font-weight:300;line-height:1.1}
-.ch-line{margin:0 0 18px;font-size:var(--type-sub);font-weight:300;color:var(--tx);line-height:1.3;max-width:30ch}
-.ch-body p{margin:0 0 14px;font-size:16px;line-height:1.65;color:var(--mu);max-width:62ch}
-.ch-body .gets{margin-top:22px;font:400 var(--type-mono) 'JetBrains Mono',monospace;color:var(--logo);max-width:none}
+.ch-line{margin:0 0 18px;font-size:var(--type-sub);font-weight:300;color:var(--tx);line-height:1.3}
+.ch-body p{margin:0 0 14px;font-size:16px;line-height:1.65;color:var(--mu)}
+.ch-body .gets{margin-top:22px;font:400 var(--type-mono) 'JetBrains Mono',monospace;color:var(--logo)}
 .ch-body .gets span{color:var(--dim)}
 
 
@@ -492,8 +489,6 @@ main{background:transparent}
 .note{margin:14px 0 0;font:400 var(--type-mono) 'JetBrains Mono',monospace;color:var(--dim)}
 .note a,footer a{text-decoration:underline;text-underline-offset:3px}
 .note a:hover,footer a:hover{color:var(--tx)}
-
-.brief-box .opt{color:var(--dim);text-transform:none;letter-spacing:0}
 
 @media (max-width:1024px){
   .trio{grid-template-columns:1fr;gap:28px}

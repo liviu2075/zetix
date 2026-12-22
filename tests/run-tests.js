@@ -363,7 +363,7 @@ console.log("\n[9] Reduced motion: no traffic, five static blockages, five X mar
   check("reduced motion: 5 blocked edges", X.BE.filter((e) => e.st === X.ST.BLOCKED).length === 5);
   check("reduced motion: signals did not move", Array.from(X.TR.u).every((v, i) => v === before[i]));
   const events = harn.canvases.cb.state.events;
-  const markers = events.filter((ev) => ev.type === "arc" && ev.r === 11);
+  const markers = events.filter((ev) => ev.type === "arc" && ev.r === 7);
   check("reduced motion: X markers drawn (5 visible)", markers.length >= 5, "markers=" + markers.length);
 }
 
@@ -397,7 +397,7 @@ console.log("\n[10] X marker stays attached to its curve across scroll, resize, 
   const c = [(a[0] + b[0]) / 2 - dy / L * j, (a[1] + b[1]) / 2 + dx / L * j];
   const qm = X.qpt(a, c, b, 0.5);
   check("marker: center equals quadratic curve midpoint", near(mk0[0], qm[0], 1e-6) && near(mk0[1], qm[1], 1e-6));
-  let evs = harn.canvases.cb.state.events.filter((ev) => ev.type === "arc" && ev.r === 11);
+  let evs = harn.canvases.cb.state.events.filter((ev) => ev.type === "arc" && ev.r === 7);
   let hit = evs.find((ev) => near(ev.x, mk0[0], 1e-6) && near(ev.y, mk0[1], 1e-6));
   check("marker: drawn at the blocked edge midpoint", !!hit);
   check("marker: drawn in the visible virtual copy", !!hit && near(hit.tf[4], g0.VX, 1e-6) && near(hit.tf[5], 0, 1e-6));
@@ -410,7 +410,7 @@ console.log("\n[10] X marker stays attached to its curve across scroll, resize, 
   harn.setNow(t1 * 1000);
   X.setLast(t0 * 1000);
   X.render(t1 * 1000);
-  evs = harn.canvases.cb.state.events.filter((ev) => ev.type === "arc" && ev.r === 11);
+  evs = harn.canvases.cb.state.events.filter((ev) => ev.type === "arc" && ev.r === 7);
   hit = evs.find((ev) => near(ev.x, mk1[0], 1e-6) && near(ev.y, mk1[1], 1e-6));
   check("marker: attached after scroll", !!hit);
 
@@ -425,7 +425,7 @@ console.log("\n[10] X marker stays attached to its curve across scroll, resize, 
   harn.setNow(t2 * 1000);
   X.setLast(t1 * 1000);
   X.render(t2 * 1000);
-  evs = harn.canvases.cb.state.events.filter((ev) => ev.type === "arc" && ev.r === 11);
+  evs = harn.canvases.cb.state.events.filter((ev) => ev.type === "arc" && ev.r === 7);
   hit = evs.find((ev) => near(ev.x, mk2[0], 1e-6) && near(ev.y, mk2[1], 1e-6));
   check("marker: attached after resize", !!hit);
   check("marker: resize updated virtual offset", g1.VX === Math.round((1200 - 1920) / 2) && !!hit && near(hit.tf[4], g1.VX, 1e-6), "VX=" + g1.VX + " tf=" + (hit && hit.tf[4]));
@@ -437,14 +437,14 @@ console.log("\n[10] X marker stays attached to its curve across scroll, resize, 
   X.setLast(t2 * 1000);
   X.render((t2 + 0.02) * 1000);
   const mk3 = X.blockMark(e, makeP(X, t2 + 0.02, 200 * 0.18, 10), t2 + 0.02);
-  evs = harn.canvases.cb.state.events.filter((ev) => ev.type === "arc" && ev.r === 11);
+  evs = harn.canvases.cb.state.events.filter((ev) => ev.type === "arc" && ev.r === 7);
   check("marker: still visible while recovering (fading X)", !!evs.find((ev) => near(ev.x, mk3[0], 1e-6) && near(ev.y, mk3[1], 1e-6)));
   harn.setNow((t2 + 0.8) * 1000);
   X.setLast((t2 + 0.02) * 1000);
   X.render((t2 + 0.8) * 1000);
   check("marker: edge OPEN after recovery", e.st === X.ST.OPEN && e.ba === 0);
   const mk4 = X.blockMark(e, makeP(X, t2 + 0.8, 200 * 0.18, 10), t2 + 0.8);
-  evs = harn.canvases.cb.state.events.filter((ev) => ev.type === "arc" && ev.r === 11);
+  evs = harn.canvases.cb.state.events.filter((ev) => ev.type === "arc" && ev.r === 7);
   check("marker: does not persist after recovery completes", !evs.find((ev) => near(ev.x, mk4[0], 1e-6) && near(ev.y, mk4[1], 1e-6)));
 }
 
@@ -471,7 +471,7 @@ console.log("\n[11] Barrier stop line leaves clear space before the X marker");
       }
     }
   }
-  check("stop line is at least one marker radius (11px) before X center", minDist >= 12, "min=" + minDist.toFixed(2) + " " + JSON.stringify(minInfo));
+  check("stop line is at least one marker radius (7px) before X center", minDist >= 12, "min=" + minDist.toFixed(2) + " " + JSON.stringify(minInfo));
   check("stop lines are strictly on the near sides of the midpoint", minInfo && minInfo.stopL < 0.5 && minInfo.stopR > 0.5);
 }
 

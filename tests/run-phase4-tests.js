@@ -208,7 +208,6 @@ function makeBriefEnv() {
     "brief-form": makeEl("brief-form"),
     "b-scope": makeEl("b-scope"),
     "b-notes": makeEl("b-notes"),
-    "b-ref": makeEl("b-ref"),
     "b-status": makeEl("b-status"),
     "b-copy": makeEl("b-copy"),
     "b-manual": makeEl("b-manual", { hidden: true }),
@@ -268,12 +267,11 @@ function flush() {
       els["b-scope"].validityMessage === "" && els["b-scope"].getAttribute("aria-invalid") === null);
 
     els["b-notes"].value = "my notes";
-    els["b-ref"].value = "Dr. Pop";
     env.submit();
     const href = clicked[0] || "";
     const expectedUrl = "mailto:hello@zetix.dev?subject=" +
       encodeURIComponent("zetix brief: a website for my clinic") + "&body=" + encodeURIComponent(
-        "zetix brief\nscope: a website for my clinic\nconstraints: my notes\nsent by: Dr. Pop\nfrom: zetix.dev"
+        "zetix brief\nscope: a website for my clinic\nconstraints: my notes\nfrom: zetix.dev"
       );
     check("valid submit: opens one mailto draft with exact encoded fields", clicked.length === 1 && href === expectedUrl, href);
     check("valid submit: status says draft may open and nothing has been sent",
@@ -282,7 +280,7 @@ function flush() {
       !/err/.test(els["b-status"].className));
     check("valid submit: preserves all field values and keeps manual hidden",
       els["b-scope"].value === "a website for my clinic" && els["b-notes"].value === "my notes" &&
-      els["b-ref"].value === "Dr. Pop" && els["b-manual"].hidden === true);
+      els["b-manual"].hidden === true);
 
     els["b-scope"].value = "x".repeat(1500);
     els["b-notes"].value = "y".repeat(800);
