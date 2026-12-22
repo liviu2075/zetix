@@ -165,10 +165,10 @@ button{font-family:inherit}
 }
 #hit{
   position:absolute;
-  left:592px;
-  top:264px;
-  width:96px;
-  height:96px;
+  left:580px;
+  top:252px;
+  width:120px;
+  height:120px;
   background:none;
   border:0;
   cursor:pointer;
@@ -378,8 +378,10 @@ input,textarea{
 }
 input:focus,textarea:focus{
   border-color:var(--logo);
-  outline:none;
+  outline:2px solid var(--logo);
+  outline-offset:2px;
 }
+input::placeholder,textarea::placeholder{color:#8b9bab;opacity:1}
 textarea{min-height:92px;resize:vertical}
 .actions{
   display:flex;
@@ -553,7 +555,9 @@ main{background:transparent}
 }
 .nv-in{--w:76px;position:relative;width:var(--w);height:var(--w)}
 .nv-in svg{display:block;width:100%;height:100%;overflow:visible}
-.nv-c{position:absolute;top:-6px;bottom:-6px;left:calc(4.5% + var(--c) * 18.18%);width:18.3%;-webkit-tap-highlight-color:transparent}
+.nv-c{position:absolute;top:-12px;bottom:-20px;left:calc(4.5% + var(--c) * 18.18%);width:18.18%;-webkit-tap-highlight-color:transparent;border-radius:2px}
+.nv-c[href="#what"]{left:-14px;width:calc(4.5% + 18.18% + 14px)}
+.nv-c[href="#brief"]{width:calc(18.18% + 14px)}
 .nv-c[href="#what"]{--c:0}
 .nv-c[href="#steps"]{--c:1}
 .nv-c[href="#proof"]{--c:2}
@@ -576,6 +580,29 @@ main{background:transparent}
   white-space:nowrap;
   pointer-events:none;
 }
+.motion-toggle{
+  position:fixed;
+  right:calc(env(safe-area-inset-right,0px) + 18px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
+  z-index:30;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:10px 12px;
+  border:1px solid var(--line);
+  border-radius:3px;
+  background:rgba(7,9,12,.86);
+  -webkit-backdrop-filter:blur(4px);
+  backdrop-filter:blur(4px);
+  color:var(--mu);
+  font:400 var(--type-mono) 'JetBrains Mono',monospace;
+  letter-spacing:.06em;
+  cursor:pointer;
+  transition:border-color .25s,color .25s;
+}
+.motion-toggle[hidden]{display:none}
+.motion-toggle:hover{border-color:var(--logo);color:var(--tx)}
 button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
 @media (max-width:720px){
@@ -586,12 +613,43 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   #bk{left:calc(env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 12px)}
   #bk svg{width:44px;height:44px}
   #scroll-cue{bottom:14px;padding:10px 14px}
+  #motion-toggle{right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);padding:10px 11px;font-size:12.5px}
   input,textarea,select{font-size:16px}
   .btn{min-height:46px}
 }
-
-@media (prefers-reduced-motion: reduce){
-  html,body{scroll-behavior:auto}
-  *{transition-duration:0s!important;animation:none!important}
+@media (max-width:460px){
+  #scroll-cue{left:calc(env(safe-area-inset-left,0px) + 8px);transform:none;padding:10px 10px}
+  #motion-toggle{right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
 }
+@media (max-height:560px) and (orientation:landscape){
+  #hero{min-height:0}
+  #st .v{top:610px}
+  #scroll-cue{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto}
+  /* In the short hero, keep the fixed control at the top right. */
+  #motion-toggle{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;right:calc(env(safe-area-inset-right,0px) + 12px)}
+  /* Past the hero the logo cube also lives top right; move the control to the
+     bottom corner instead of shifting it over page content or the nav links. */
+  .nv.show ~ #motion-toggle{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 12px)}
+}
+/* Keep the fixed motion control from covering footer content at the page end. */
+html[data-motion] footer{padding-bottom:96px}
+@media (max-width:720px){
+  html[data-motion] footer{padding-bottom:76px}
+}
+
+/* Keep keyboard-focused controls clear of the fixed motion control. The
+   visual layout is unchanged; only focus scrolling leaves room above it. */
+html{scroll-padding-bottom:120px}
+
+/* Effective motion state: system preference by default, or the visitor's
+   Pause motion control. The attribute lets an explicit Resume override a
+   system preference for this visit without persisting anything. */
+@media (prefers-reduced-motion: reduce){
+  html:not([data-motion="running"]){scroll-behavior:auto}
+  html:not([data-motion="running"]) body{scroll-behavior:auto}
+  html:not([data-motion="running"]) *{transition:none!important;animation:none!important}
+}
+html[data-motion="paused"]{scroll-behavior:auto}
+html[data-motion="paused"] body{scroll-behavior:auto}
+html[data-motion="paused"] *{transition:none!important;animation:none!important}
 
