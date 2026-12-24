@@ -8,6 +8,10 @@ var $=function(i){return document.getElementById(i)},
     form=$("brief-form"),scope=$("b-scope"),notes=$("b-notes"),
     status=$("b-status"),copyBtn=$("b-copy"),manual=$("b-manual"),manualText=$("b-manual-text");
 if(!form||!scope||!notes||!status||!copyBtn||!manual||!manualText)return;
+function tr(s){
+  var i=typeof window!=="undefined"?window.ZetixI18n:null;
+  return i&&typeof i.t==="function"?i.t(s):s;
+}
 
 function say(msg,kind){
   status.textContent=msg;
@@ -15,12 +19,14 @@ function say(msg,kind){
 }
 function briefText(){
   var n=notes.value.trim();
+  var i=typeof window!=="undefined"?window.ZetixI18n:null;
+  if(i&&i.lang==="ro")return "brief zetix\nce trebuie să existe: "+scope.value.trim()+"\ncând și alte detalii: "+(n||"(nimic)")+"\nde la: "+HOST;
   return "zetix brief\nscope: "+scope.value.trim()+"\nconstraints: "+(n||"(none)")+"\nfrom: "+HOST;
 }
 /* The scope is required and spaces alone do not count. Fields are never cleared or edited. */
 function scopeOk(){
   var empty=!scope.value.trim();
-  scope.setCustomValidity(empty?"Please write what needs to exist: spaces alone are not enough.":"");
+  scope.setCustomValidity(empty?tr("Please write what needs to exist: spaces alone are not enough."):"");
   if(empty){
     scope.setAttribute("aria-invalid","true");
     say("Write what needs to exist first. Nothing was opened or copied, and what you typed is still here.","err");
@@ -55,7 +61,7 @@ function openMail(url){
 form.addEventListener("submit",function(e){
   e.preventDefault();
   if(!scopeOk())return;
-  var url="mailto:"+MAIL+"?subject="+encodeURIComponent("zetix brief: "+scope.value.trim())+"&body="+encodeURIComponent(briefText());
+  var url="mailto:"+MAIL+"?subject="+encodeURIComponent(tr("zetix brief")+": "+scope.value.trim())+"&body="+encodeURIComponent(briefText());
   if(url.length>MAX_URL){
     showManual(briefText());
     say("This brief is too long for a mail link. It is selected below: copy it and send it to "+MAIL+".","err");
@@ -81,4 +87,10 @@ copyBtn.addEventListener("click",function(){
     },function(){byHand("The browser blocked automatic copying.")});
   }catch(err){byHand("The browser blocked automatic copying.")}
 });
+var i18n=typeof window!=="undefined"?window.ZetixI18n:null;
+if(i18n&&typeof i18n.onChange==="function"){
+  i18n.onChange(function(){
+    if(!manual.hidden)manualText.value=briefText();
+  });
+}
 })();

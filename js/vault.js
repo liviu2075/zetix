@@ -135,7 +135,7 @@ function createVaultNetwork(){
         var anchor=R()<0.075,
             n={id:nodes.length,layer:lk,x:x,y:y,px:x,py:y,
                r:(.86+R()*.58)+(anchor?.14:0),
-               a:(.33+R()*.18)+(anchor?.07:0),
+               a:Math.min(1,2*((.33+R()*.18)+(anchor?.07:0))),
                active:R()<(0.09+((lk%3)*0.025)),
                ph:R()*6.283,sp:.24+R()*.34,
                heat:0,out:[],label:"",side:1};
@@ -159,7 +159,7 @@ function createVaultNetwork(){
       var dx=b.x-a.x,dy=b.y-a.y,len=Math.max(1,Math.hypot(dx,dy)),
           e={a:a,b:b,len:len,k:edges.length,
              curv:(R()-.5)*.07,
-             alpha:(skip?.14:.16+R()*.08)};
+             alpha:(skip?.56:.64+R()*.32)};
       edges.push(e);a.out.push(e);
       if(a.layer===0)entryEdges.push(e);
     }
@@ -294,7 +294,7 @@ function createVaultNetwork(){
       ctx.quadraticCurveTo(cx,cy,b.px,b.py);
       ctx.stroke();
       if(!reduce&&a.heat>.01){
-        ctx.globalAlpha=a.heat*.12;
+        ctx.globalAlpha=a.heat*.48;
         ctx.stroke();
       }
     }
@@ -303,7 +303,7 @@ function createVaultNetwork(){
     ctx.fillStyle="#8fb3d9";
     ctx.font="300 8px 'JetBrains Mono',monospace";
     ctx.textBaseline="middle";
-    ctx.globalAlpha=.23;
+    ctx.globalAlpha=.92;
     for(i=0;i<nodes.length;i++){
       var ln=nodes[i];
       if(!ln.label||ln.px<vx0||ln.px>vx1||ln.py<vy0||ln.py>vy1)continue;
@@ -343,7 +343,7 @@ function createVaultNetwork(){
             s1=Math.min(1,pt.t),
             s0=Math.max(0,s1-pt.len/pe2.len);
         if(s1>s0){
-          ctx.globalAlpha=pt.a*.34;
+          ctx.globalAlpha=Math.min(1,pt.a*1.36);
           ctx.strokeStyle="#E3B04B";
           ctx.lineWidth=.65;
           ctx.beginPath();

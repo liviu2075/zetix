@@ -3,8 +3,8 @@
 body.vault{
   background-color:var(--bg);
   background-image:
-    linear-gradient(rgba(143,179,217,.07) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(143,179,217,.04) 1px,transparent 1px);
+    linear-gradient(rgba(143,179,217,.28) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(143,179,217,.16) 1px,transparent 1px);
   background-size:100% 160px,32px 32px;
   color:var(--mu);
   font-family:'Space Grotesk',system-ui,-apple-system,sans-serif;
@@ -23,6 +23,7 @@ body.vault{
   height:0;
   z-index:0;
   pointer-events:none;
+  filter:brightness(1.9) saturate(1.1);
 }
 
 .vault main{
@@ -120,7 +121,7 @@ body.vault{
   width:220px;
   height:220px;
   fill:none;
-  stroke:rgba(143,179,217,.32);
+  stroke:rgba(170,204,239,1);
   stroke-width:1;
   pointer-events:none;
 }
